@@ -17,7 +17,7 @@ if (campaign) {
   function restartRotation() {
     clearTimeout(timer)
     const activeLinkFocused = slides[active].contains(document.activeElement)
-    if (prefersReducedMotion.matches || !isInView || document.hidden || gesture || activeLinkFocused) return
+    if (prefersReducedMotion.matches || !isInView || document.hidden || gesture || activeLinkFocused || document.documentElement.classList.contains('intro-playing')) return
     timer = setTimeout(() => show(neighbor(1)), 5000)
   }
 
@@ -99,6 +99,7 @@ if (campaign) {
   campaign.addEventListener('focusin', restartRotation)
   campaign.addEventListener('focusout', () => setTimeout(restartRotation, 0))
   document.addEventListener('visibilitychange', restartRotation)
+  document.addEventListener('rccar:intro-finished', restartRotation)
   prefersReducedMotion.addEventListener('change', restartRotation)
   new IntersectionObserver(([entry]) => {
     isInView = entry.isIntersecting

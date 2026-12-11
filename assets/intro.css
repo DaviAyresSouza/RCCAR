@@ -1,0 +1,60 @@
+.brand-intro{display:none}
+.intro-playing{overflow:hidden;background:#000}
+.intro-playing .brand-intro{
+ position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;
+ background:#000;animation:intro-fade .32s ease 1.78s both;
+}
+.brand-intro .intro-logo{
+ width:min(69vw,460px);height:auto;overflow:visible;
+}
+.intro-logo .letter{transform-box:fill-box;transform-origin:50% 85%;animation:intro-skid .76s cubic-bezier(.16,.77,.15,1) both}
+.intro-logo .letter:nth-child(2){animation-delay:.04s}
+.intro-logo .letter:nth-child(3){animation-delay:.08s}
+.intro-logo .letter:nth-child(4){animation-delay:.12s}
+.intro-logo .letter:nth-child(5){animation-delay:.16s}
+.intro-logo #car-symbol{transform-box:fill-box;transform-origin:center bottom;animation:intro-drop .64s cubic-bezier(.36,0,.68,1) .72s both}
+.intro-logo #wordmark{transform-box:fill-box;transform-origin:center bottom;animation:intro-weight .4s ease-out 1.17s both}
+.intro-logo .intro-trails{animation:intro-trails .62s ease-out .11s both}
+.intro-logo .intro-pulse{transform-box:fill-box;transform-origin:center;animation:intro-pulse .46s ease-out 1.17s both}
+.intro-logo .intro-sparks{transform-box:fill-box;transform-origin:50% 65%;animation:intro-sparks .42s ease-out 1.17s both}
+@keyframes intro-skid{
+ 0%{opacity:0;transform:translateX(-90vw) skewX(-21deg) scaleX(1.28)}
+ 30%{opacity:1}
+ 59%{transform:translateX(11%) skewX(11deg) scaleX(.94)}
+ 77%{transform:translateX(-4%) skewX(-4deg) scaleX(1.035)}
+ 91%{transform:translateX(1%) skewX(1deg)}
+ 100%{transform:none}
+}
+@keyframes intro-drop{
+ 0%{opacity:0;transform:translateY(-62vh) scaleY(1.1)}
+ 27%{opacity:1}
+ 70%{transform:translateY(0) scale(1.055,.91)}
+ 86%{transform:translateY(-6%) scale(.992,1.025)}
+ 100%{transform:none}
+}
+@keyframes intro-weight{
+ 0%,100%{transform:none}
+ 24%{transform:translateY(3%) scale(1.012,.96)}
+ 56%{transform:translateY(-1%) scale(.997,1.012)}
+}
+@keyframes intro-trails{
+ 0%{opacity:0;transform:translateX(-55%)}
+ 30%{opacity:.68}
+ 66%{opacity:.3}
+ 100%{opacity:0;transform:translateX(31%)}
+}
+@keyframes intro-pulse{
+ 0%{opacity:0;transform:scale(.3)}
+ 16%{opacity:.78}
+ 100%{opacity:0;transform:scale(1.45)}
+}
+@keyframes intro-sparks{
+ 0%{opacity:0;transform:scale(.55)}
+ 13%{opacity:.9}
+ 100%{opacity:0;transform:translateY(-4%) scale(1.36)}
+}
+@keyframes intro-fade{from{opacity:1}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ .intro-playing{overflow:auto;background:initial}
+ .intro-playing .brand-intro{display:none}
+}
