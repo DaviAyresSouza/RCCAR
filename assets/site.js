@@ -1,0 +1,285 @@
+document.documentElement.classList.add('js')
+
+function togglePanel(button, panel, isOpen) {
+  panel.classList.toggle('open', isOpen)
+  button.setAttribute('aria-expanded', String(isOpen))
+}
+
+const menuButton = document.querySelector('.menu-toggle')
+const menu = document.querySelector('#site-nav')
+
+function setMenu(isOpen) {
+  togglePanel(menuButton, menu, isOpen)
+  menuButton.setAttribute('aria-label', isOpen ? 'Fechar menu' : 'Abrir menu')
+}
+
+menuButton.addEventListener('click', () => setMenu(!menu.classList.contains('open')))
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && menu.classList.contains('open')) {
+    setMenu(false)
+    menuButton.focus()
+  }
+})
+
+const initialQuery = new URLSearchParams(location.search)
+const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+const filterForm = document.querySelector('#filters')
+
+if (filterForm) {
+  const filterButton = document.querySelector('.filter-toggle')
+  const grid = document.querySelector('#results-grid')
+  const order = document.querySelector('select[name="ordem"]')
+  const resultCount = document.querySelector('#result-count')
+  const empty = document.querySelector('#empty')
+  const filterChips = document.querySelector('#active-filters')
+  const quickLinks = [...document.querySelectorAll('.inventory-shortcuts a')]
+  const carElements = [...grid.querySelectorAll('.car-card')]
+  const entries = stock.map((car, index) => ({ car, node: carElements[index] }))
+  const filterNames = ['q', 'marca', 'ano', 'preco', 'km', 'tipo', 'perfil']
+  const compare = {
+    menor: (a, b) => (a.car.price || Infinity) - (b.car.price || Infinity),
+    maior: (a, b) => b.car.price - a.car.price,
+    ano: (a, b) => b.car.year - a.car.year,
+    km: (a, b) => a.car.km - b.car.km,
+  }
+
+  function normalize(value) {
+    return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('pt-BR')
+  }
+
+  function readQuery(query) {
+    filterForm.reset()
+    for (const name of filterNames) {
+      const control = filterForm.elements[name]
+      control.value = query.get(name) ?? ''
+      if (control.selectedIndex === -1) control.selectedIndex = 0
+    }
+    order.value = query.get('ordem') ?? ''
+    if (order.selectedIndex === -1) order.selectedIndex = 0
+  }
+
+  function updateInventory(updateUrl = false) {
+    const params = new URLSearchParams()
+    for (const [name, value] of new FormData(filterForm)) {
+      if (value.trim()) params.set(name, value.trim())
+    }
+    if (order.value) params.set('ordem', order.value)
+    const words = normalize(params.get('q') ?? '').split(/\s+/).filter(Boolean)
+    const brand = params.get('marca')
+    const category = params.get('tipo')
+    const profile = params.get('perfil')
+    const matchesProfile = {
+      primeiro: (car, kind) => kind === 'hatch' && car.price > 0 && car.price <= 80000,
+      familia: (car, kind) => kind === 'suv' || kind === 'seda',
+      aplicativo: (car, kind) => car.year >= 2018 && (kind === 'hatch' || kind === 'seda'),
+      compactos: (car, kind) => kind === 'hatch' && /^1[.,]0\b/.test(car.version),
+    }[profile]
+    const profileNote = document.querySelector('#profile-note')
+    profileNote.hidden = profile !== 'aplicativo'
+    const year = Number(params.get('ano'))
+    const maxPrice = Number(params.get('preco'))
+    const maxKm = Number(params.get('km'))
+    const sorted = order.value ? [...entries].sort(compare[order.value]) : entries
+    const collection = document.createDocumentFragment()
+    let count = 0
+    for (const { car, node } of sorted) {
+      const matchesText = !words.length || words.every(word =>
+        normalize([car.brand, car.model, car.version, car.year].join(' ')).includes(word)
+      )
+      const matches = matchesText
+        && (!brand || car.brand === brand)
+        && (!category || node.dataset.category === category)
+        && (!matchesProfile || matchesProfile(car, node.dataset.category))
+        && (!year || car.year === year)
+        && (!maxPrice || (car.price > 0 && car.price <= maxPrice))
+        && (!maxKm || car.km <= maxKm)
+      node.hidden = !matches
+      if (matches) count++
+      collection.append(node)
+    }
+    grid.append(collection)
+    resultCount.textContent = count === 1 ? '1 veículo' : count + ' veículos'
+    empty.hidden = count !== 0
+    filterChips.replaceChildren()
+    for (const name of filterNames) {
+      const control = filterForm.elements[name]
+      if (!params.has(name)) continue
+      const chip = document.createElement('button')
+      chip.type = 'button'
+      const label = control.selectedOptions ? control.selectedOptions[0].textContent : params.get(name)
+      chip.textContent = label + ' ×'
+      chip.setAttribute('aria-label', 'Remover filtro ' + label)
+      chip.addEventListener('click', () => {
+        control.value = ''
+        updateInventory(true)
+        const nextChip = filterChips.querySelector('button')
+        if (nextChip) nextChip.focus()
+        else order.focus()
+      })
+      filterChips.append(chip)
+    }
+    filterChips.hidden = !filterChips.childElementCount
+    quickLinks.forEach(link => {
+      const kind = new URL(link.href).searchParams.get('tipo')
+      if (kind === category) link.setAttribute('aria-current', 'true')
+      else link.removeAttribute('aria-current')
+    })
+    if (updateUrl && params.toString() !== location.search.slice(1)) {
+      history.pushState(null, '', params.size ? '?' + params : location.pathname)
+    }
+  }
+
+  filterButton.addEventListener('click', () => {
+    togglePanel(filterButton, filterForm, !filterForm.classList.contains('open'))
+  })
+  filterForm.addEventListener('submit', event => {
+    event.preventDefault()
+    updateInventory(true)
+    if (getComputedStyle(filterButton).display !== 'none') {
+      togglePanel(filterButton, filterForm, false)
+      filterButton.focus()
+    }
+  })
+  order.addEventListener('change', () => updateInventory(true))
+  window.addEventListener('popstate', () => {
+    readQuery(new URLSearchParams(location.search))
+    updateInventory()
+  })
+  readQuery(initialQuery)
+  updateInventory()
+}
+
+const financeForm = document.querySelector('#finance-form')
+const whatsapp = 'https://wa.me/551935973002'
+
+if (financeForm) {
+  const result = document.querySelector('#finance-result')
+  const car = stock.find(item => item.id === initialQuery.get('veiculo'))
+  const priceField = financeForm.elements.valor
+  const downField = financeForm.elements.entrada
+
+  if (car) {
+    const selection = document.querySelector('#selected-car')
+    selection.textContent = car.brand + ' ' + car.model + ' ' + car.year
+    selection.hidden = false
+    if (car.price > 0) priceField.value = car.price
+  }
+
+  financeForm.addEventListener('input', () => {
+    downField.setCustomValidity('')
+    result.hidden = true
+  })
+  financeForm.addEventListener('submit', event => {
+    event.preventDefault()
+    const principal = priceField.valueAsNumber - downField.valueAsNumber
+    if (principal <= 0) {
+      downField.setCustomValidity('A entrada precisa ser menor que o valor do veículo.')
+      downField.reportValidity()
+      return
+    }
+
+    const term = Number(financeForm.elements.prazo.value)
+    const rate = financeForm.elements.taxa.valueAsNumber / 100
+    const payment = rate === 0
+      ? principal / term
+      : principal * rate / -Math.expm1(-term * Math.log1p(rate))
+    const estimate = term + ' parcelas de ' + currency.format(payment)
+    const principalText = 'Valor financiado: ' + currency.format(principal)
+    result.querySelector('#payment').textContent = estimate
+    result.querySelector('#financed').textContent = principalText
+    result.querySelector('#finance-total').textContent = 'Total estimado das parcelas: ' + currency.format(payment * term)
+    const vehicle = car ? ' para o ' + car.brand + ' ' + car.model + ' ' + car.year : ''
+    const message = 'Olá! Gostaria de conversar sobre uma simulação de financiamento' + vehicle
+      + '. ' + estimate + ' (estimativa). ' + principalText + '.'
+    result.querySelector('a').href = whatsapp + '?text=' + encodeURIComponent(message)
+    result.hidden = false
+  })
+}
+
+const contactForm = document.querySelector('#contact-form')
+if (contactForm) {
+  contactForm.addEventListener('submit', event => {
+    event.preventDefault()
+    const data = new FormData(contactForm)
+    const lines = ['Olá! Meu nome é ' + data.get('nome').trim() + '.', data.get('mensagem').trim()]
+    const email = data.get('email').trim()
+    if (email) lines.push('Meu e-mail: ' + email)
+    window.location.assign(whatsapp + '?text=' + encodeURIComponent(lines.join('\n')))
+  })
+}
+
+const gallery = document.querySelector('[data-gallery]')
+if (gallery) {
+  const image = gallery.querySelector('[data-main-photo]')
+  const fullPhoto = gallery.querySelector('[data-full-photo]')
+  const counter = gallery.querySelector('[data-counter]')
+  const thumbs = [...gallery.querySelectorAll('[data-source]')]
+  const strip = gallery.querySelector('.thumbnails')
+  const stage = gallery.querySelector('.gallery-stage')
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+  const vehicleName = document.querySelector('h1').textContent
+  let current = 0
+
+  function showPhoto(index) {
+    thumbs[current].setAttribute('aria-pressed', 'false')
+    current = (index + thumbs.length) % thumbs.length
+    const thumb = thumbs[current]
+    image.src = thumb.dataset.source
+    image.alt = vehicleName + ', foto ' + (current + 1)
+    fullPhoto.href = image.src
+    counter.textContent = (current + 1) + ' / ' + thumbs.length
+    thumb.setAttribute('aria-pressed', 'true')
+    strip.scrollTo({ left: thumb.offsetLeft - strip.clientWidth / 2 + thumb.offsetWidth / 2, behavior: reducedMotion.matches ? 'instant' : 'smooth' })
+  }
+
+  thumbs.forEach((thumb, i) => thumb.addEventListener('click', () => showPhoto(i)))
+  const previous = gallery.querySelector('[data-prev]')
+  const next = gallery.querySelector('[data-next]')
+  previous.hidden = next.hidden = thumbs.length <= 1
+  previous.addEventListener('click', () => showPhoto(current - 1))
+  next.addEventListener('click', () => showPhoto(current + 1))
+  gallery.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+    event.preventDefault()
+    showPhoto(current + (event.key === 'ArrowLeft' ? -1 : 1))
+  })
+  let startX = null
+  stage.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'touch') startX = event.clientX
+  })
+  stage.addEventListener('pointerup', event => {
+    if (startX === null) return
+    const distance = event.clientX - startX
+    startX = null
+    if (Math.abs(distance) > 45) showPhoto(current + (distance < 0 ? 1 : -1))
+  })
+  stage.addEventListener('pointercancel', () => { startX = null })
+
+  const tour = document.querySelector('[data-photo-tour]')
+  if (tour) {
+    const photo = tour.querySelector('[data-tour-photo]')
+    const playButton = tour.querySelector('[data-tour-toggle]')
+    let tourIndex = 0
+    let wantsPlay = !reducedMotion.matches
+    let visible = false
+    let timer
+    function syncTour() {
+      clearInterval(timer)
+      playButton.textContent = wantsPlay ? 'Pausar tour' : 'Reproduzir tour'
+      if (!wantsPlay || !visible || document.hidden) return
+      timer = setInterval(() => {
+        tourIndex = (tourIndex + 1) % thumbs.length
+        photo.src = thumbs[tourIndex].dataset.source
+      }, 2400)
+    }
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      syncTour()
+    }, { threshold: 0.25 }).observe(tour.querySelector('.tour-stage'))
+    playButton.addEventListener('click', () => {
+      wantsPlay = !wantsPlay
+      syncTour()
+    })
+    document.addEventListener('visibilitychange', syncTour)
+  }
+}
