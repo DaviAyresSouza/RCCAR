@@ -454,9 +454,6 @@ html{scroll-behavior:smooth}
 .campaign-marker::after{content:"";width:22px;height:4px;background:#ffffff80;border-radius:8px;transition:width .3s,background .3s}
 .campaign-marker[aria-pressed=true]::after{width:34px;background:#c2deff}
 .campaign-markers button:hover{background:#0c192a88}
-.rotation::after{content:"";width:5px;height:12px;border-inline:3px solid currentColor}
-.rotation.paused::after{width:0;height:0;border:6px solid transparent;border-left:10px solid currentColor;margin-left:7px}
-@media(prefers-reduced-motion:reduce){.campaign-markers .rotation{display:none}}
 .campaign-hero.is-dragging{cursor:grabbing}
 .campaign-hero.is-dragging .campaign-slide{transition:none;transform:translateX(var(--drag-offset,0px));pointer-events:none}
 .campaign-hero.is-dragging .drag-preview{opacity:1;visibility:visible}

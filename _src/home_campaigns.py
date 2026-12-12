@@ -38,7 +38,7 @@ def campaign_hero(button, icon, whatsapp):
     return f'''<section class="hero campaign-hero" aria-label="Vitrine e ofertas" aria-describedby="campaign-instructions" tabindex="0" data-campaign>
       <h1 class="visually-hidden">RC Car Seminovos</h1><p class="visually-hidden" id="campaign-instructions">Arraste ou use as setas do teclado para trocar o banner.</p>
       {''.join(panels)}
-      <div class="campaign-markers">{''.join(markers)}<button type="button" class="rotation" aria-label="Pausar banners"></button></div>
+      <div class="campaign-markers">{''.join(markers)}</div>
     </section>'''
 
 def brand_section(available):

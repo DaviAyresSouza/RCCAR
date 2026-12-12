@@ -8,8 +8,6 @@ if (campaign) {
   const playableSlides = slides.map((_, i) => i).filter(i => i || Date.now() < endOfOffer)
   let active = playableSlides[0]
   let isInView = true
-  const rotation = campaign.querySelector('.rotation')
-  let paused = false
   let timer
   let gesture = null
   let suppressClick = false
@@ -19,7 +17,7 @@ if (campaign) {
   function restartRotation() {
     clearTimeout(timer)
     const activeLinkFocused = slides[active].contains(document.activeElement)
-    if (paused || playableSlides.length < 2 || prefersReducedMotion.matches || !isInView || document.hidden || gesture || activeLinkFocused || document.documentElement.classList.contains('intro-playing')) return
+    if (playableSlides.length < 2 || prefersReducedMotion.matches || !isInView || document.hidden || gesture || activeLinkFocused || document.documentElement.classList.contains('intro-playing')) return
     timer = setTimeout(() => show(neighbor(1)), 5000)
   }
 
@@ -41,17 +39,7 @@ if (campaign) {
     restartRotation()
   }
 
-  function pauseRotation(value) {
-    paused = value
-    rotation.setAttribute('aria-label', paused ? 'Retomar banners' : 'Pausar banners')
-    rotation.classList.toggle('paused', paused)
-    restartRotation()
-  }
-  rotation.addEventListener('click', () => pauseRotation(!paused))
-  markers.forEach((marker, i) => marker.addEventListener('click', () => {
-    show(i)
-    pauseRotation(true)
-  }))
+  markers.forEach((marker, i) => marker.addEventListener('click', () => show(i)))
 
   function clearDrag() {
     campaign.classList.remove('is-dragging')

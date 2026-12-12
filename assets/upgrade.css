@@ -89,11 +89,8 @@ html{scroll-padding-top:90px}
 .header-actions .header-button{font-size:0;gap:0}
 }
 @media(max-width:540px){
-.header-inner{gap:5px;width:95%}
-.header-actions{gap:3px}
-.header-actions .header-button{font-size:0;gap:0;width:42px;padding:0}
 .header-actions .header-button svg{width:22px;height:22px}
-.social{width:35px}
+.social{width:clamp(35px,10vw,44px);height:44px;flex:none}
 .header .logo img{width:clamp(75px,24vw,102px)}
 }
 .credit-sheet{padding-bottom:60px}
@@ -175,9 +172,6 @@ html{scroll-padding-top:90px}
 .results-head select{width:auto}
 html:has(.compare-bar:not([hidden])){scroll-padding-bottom:96px}
 body:has(.compare-bar:not([hidden])) .footer{padding-bottom:98px}
-@media(min-width:851px) and (max-width:960px){
- .header-actions .social{display:none}
-}
 @media(max-width:850px){
  .js #site-nav{max-height:calc(100dvh - 65px);overflow:auto;overscroll-behavior:contain}
  .inventory{grid-template-columns:minmax(0,1fr);gap:12px}
@@ -240,12 +234,10 @@ body:has(.compare-bar:not([hidden])) .footer{padding-bottom:98px}
  .inventory-shortcuts button{display:none}
 }
 @media(max-width:600px){
- .header-actions .social{display:none}
- .header-actions{gap:6px}
+ .header-inner,.header-actions{gap:clamp(3px,calc(4vw - 10px),6px)}
  .header-actions .header-button{width:44px;min-height:44px;font-size:0;gap:0;padding:0}
  .head-save{width:44px;height:44px}
- .header .logo img{width:100px}
- .header-inner{width:calc(100% - 32px)}
+ .header-inner{width:calc(100% - clamp(16px,calc(20vw - 48px),32px))}
  .campaign-hero{height:clamp(482px,128vw,530px)}
  .campaign-slide .hero-inner{padding-block:110px 82px}
  .campaign-slide.ano-novo .hero-inner{padding-top:24px}

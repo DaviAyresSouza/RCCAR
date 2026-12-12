@@ -38,7 +38,7 @@ A home contém os dois banners «Tanque cheio. Transferência grátis.» e «202
 
 Os emblemas das marcas são usados como atalhos de navegação para o estoque. Fonte das imagens dos emblemas: https://www.carlogos.org/.
 
-O carrossel troca a arte a cada cinco segundos e aceita arraste horizontal com mouse, deslize por toque e setas do teclado. Os indicadores permitem escolher o banner e pausar a rotação. A rotação automática respeita a preferência de movimento reduzido.
+O carrossel troca a arte a cada cinco segundos e aceita arraste horizontal com mouse, deslize por toque e setas do teclado. Os indicadores permitem escolher um banner e reiniciam a contagem de cinco segundos. A rotação automática respeita a preferência de movimento reduzido.
 
 
 ## Manutenção do site
