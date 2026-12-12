@@ -25,7 +25,7 @@ function createElement(tag, label, className) {
 
 function vehicleLink(car) {
   const link = createElement('a', car.brand + ' ' + car.model)
-  link.href = new URL('veiculo/' + car.id + '/', siteRoot).href
+  link.href = new URL('veiculo/' + car.slug + '/', siteRoot).href
   return link
 }
 

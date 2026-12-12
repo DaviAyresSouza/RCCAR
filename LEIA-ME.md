@@ -14,13 +14,13 @@ Acesse http://localhost:3000.
 
 ## Publicação e conteúdo
 
-Publique o conteúdo desta pasta na pasta pública de um serviço de hospedagem estática que resolva `index.html` em diretórios. As seis rotas principais são `/`, `/estoque`, `/a-empresa`, `/financiamento`, `/localizacao` e `/contato`. As fichas dos veículos ficam em `/veiculo/<id>/`.
+Publique o conteúdo desta pasta na pasta pública de um serviço de hospedagem estática que resolva `index.html` em diretórios. As seis rotas principais são `/`, `/estoque`, `/a-empresa`, `/financiamento`, `/localizacao` e `/contato`. As fichas usam /veiculo/marca-modelo-ano-id/ e preservam os links numéricos anteriores.
 
-A logo vetorizada está em `assets/logo.svg`. A abertura usa uma foto ilustrativa gerada para este projeto. As fotos do catálogo e da loja vieram do site oficial. O catálogo é uma cópia do estoque consultado em 11/12/2026. Ao atualizar o estoque, mantenha os dados em `assets/stock.js`, os cards HTML e as páginas de detalhes correspondentes sincronizados. A lista `featured` registra os veículos em destaque na consulta.
+A logo vetorizada está em `assets/logo.svg`. A abertura usa uma foto ilustrativa gerada para este projeto. As fotos do catálogo e da loja vieram do site oficial. O catálogo é uma cópia do estoque consultado em 12/12/2026. Ao atualizar o estoque, mantenha os dados em `assets/stock.js`, os cards HTML e as páginas de detalhes correspondentes sincronizados. A lista `featured` registra os veículos em destaque na consulta.
 
-O cálculo de financiamento é ilustrativo, com taxa editável. A análise de crédito usa a ficha oficial no domínio da RC Car. A página de contato prepara uma mensagem para revisão no WhatsApp e também dá acesso ao formulário oficial. O mapa usa o Google Maps.
+O cálculo de financiamento é ilustrativo, com taxa editável. A solicitação de ficha, o contato, os pedidos de avaliação, aviso e test-drive abrem o WhatsApp. A loja deve confirmar o atendimento. O mapa usa o Google Maps.
 
-As capas do catálogo são recortes das fotografias dos veículos anunciados, sobre fundo branco, sem sombra adicionada. Veículos em preparação usam a imagem de espera da própria loja. As galerias incluem 492 fotos oficiais armazenadas no projeto, em sua ordem original. Os 41 players do YouTube requerem conexão e estão configurados para iniciar sem som. Sete anúncios sem vídeo têm tour fotográfico e seis ainda estão em preparação com uma única imagem. As imagens editoriais da abertura, do financiamento e do showroom são ilustrativas.
+As capas do catálogo são recortes das fotografias dos veículos anunciados, sobre fundo branco, sem sombra adicionada. Veículos em preparação usam a imagem de espera da própria loja. As galerias incluem fotos oficiais armazenadas no projeto, em sua ordem original. Os players do YouTube requerem conexão e estão configurados para iniciar sem som. Anúncios sem vídeo e com mais de uma foto têm tour fotográfico e seis ainda estão em preparação com uma única imagem. As imagens editoriais da abertura, do financiamento e do showroom são ilustrativas.
 
 ## Referências desta revisão
 
@@ -34,12 +34,17 @@ Os vídeos verticais ficam abaixo do bloco de compra. Para usar um vídeo nativo
 
 ## Vitrine de fim de ano
 
-A home contém os dois banners «Tanque cheio. Transferência grátis.» e «2027 de carro novo.», além da apresentação do catálogo. A data final da condição promocional é controlada em `assets/campaigns.js` e corresponde à meia-noite do dia 01/01/2027 em Brasília. O preço e a disponibilidade seguem a ficha de cada veículo. As artes dos banners e dos perfis são ilustrativas. Os depoimentos nesta prévia são exemplos fictícios e estão identificados na própria página.
+A home contém os dois banners «Tanque cheio. Transferência grátis.» e «2027 de carro novo.», além da apresentação do catálogo. A data final da condição promocional é controlada em `assets/campaigns.js` e corresponde à meia-noite do dia 01/01/2027 em Brasília. O preço e a disponibilidade seguem a ficha de cada veículo. As artes dos banners e dos perfis são ilustrativas. Os comentários são trechos de cinco avaliações do perfil https://share.google/KiMXdDwsyDjyQmvfm consultado em 12/12/2026. A média e o total são uma fotografia dessa data.
 
 Os emblemas das marcas são usados como atalhos de navegação para o estoque. Fonte das imagens dos emblemas: https://www.carlogos.org/.
 
-O carrossel troca a arte a cada cinco segundos e aceita arraste horizontal com mouse, deslize por toque e setas do teclado. Os indicadores são apenas visuais. A rotação automática respeita a preferência de movimento reduzido. Os seis retratos em `assets/depoimentos` foram gerados para os depoimentos ilustrativos e representam pessoas fictícias.
+O carrossel troca a arte a cada cinco segundos e aceita arraste horizontal com mouse, deslize por toque e setas do teclado. Os indicadores são apenas visuais. A rotação automática respeita a preferência de movimento reduzido.
 
-## Aplicativo
 
-A seção do aplicativo usa uma captura da tela oficial dentro de um mockup criado para este projeto. A imagem final está em `assets/app/rc-car-app.webp`. Os botões levam à App Store e ao Google Play. A referência para a revelação ao rolar e a faixa de luz foi https://rccar-seminovos.davi-ayressouza.chatgpt.site/. A captura e os links das lojas vieram de https://app.rccar.com.br/.
+## Manutenção do site
+
+Rode `python3 _src/build.py` a partir do repositório para gerar páginas e sitemap. O endereço padrão é o GitHub Pages. Para migrar, configure RC_SITE_URL com a URL pública completa antes de gerar e confira sitemap.xml e as rotas antigas no servidor. Envie o sitemap ao Search Console da propriedade verificada. O gerador não consulta o painel da loja.
+
+Ajuste os dados em assets/stock.js, as mídias e _src/details-local.json juntos. Atualize categorias, modelos, preparação e destaques em _src antes de regenerar. Ao retirar um veículo, trate também sua URL amigável anterior. Só identifique uma venda após confirmação da loja.
+
+A fila local window.dataLayer prepara rc_interacao sem nomes ou campos do formulário. Não há envio para plataformas de publicidade ou analytics. Antes de ativar, configure o consentimento, defina os IDs de destino e revise a política de privacidade. O código atual usa embeds de YouTube e Google Maps.

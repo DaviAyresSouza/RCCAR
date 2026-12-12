@@ -64,7 +64,32 @@ if (filterForm) {
       if (value.trim()) params.set(name, value.trim())
     }
     if (order.value) params.set('ordem', order.value)
-    const words = normalize(params.get('q') ?? '').split(/\s+/).filter(Boolean)
+    let text = normalize(params.get('q') || '').replace(/r\$\s*/g,'').replace(/(\d)\.(?=\d{3}\b)/g,'$1')
+    let priceLimit, kmLimit, strictKm, strictPrice
+    text = text.replace(/\b(ate|menos de|abaixo de|por menos de)\s*(\d+)\s*(mil|k(?!m))?\s*(km|quilometros)?\b/g,
+      (_,op,n,unit,km) => {
+        const value = Number(n) * (unit ? 1000 : 1)
+        if (km) { kmLimit = value; strictKm = op !== 'ate' }
+        else { priceLimit = value; strictPrice = op !== 'ate' }
+        return ' '
+      })
+    const family = /\bfamilia\b/.test(text)
+    const work = /\b(trabalhar|uber|99|aplicativo)\b/.test(text)
+    const economy = /\beconomic[oa]s?\b/.test(text)
+    const words = text.replace(/\b(carro[s]?|veiculos?|para|com|de|a|o|familia|trabalhar|uber|99|aplicativo|economic[oa]s?)\b/g,' ')
+      .replace(/\bautomatic[oa]s?\b/g,'automatic').replace(/\bsedans?\b/g,'seda')
+      .replace(/\bsuvs\b/g,'suv').replace(/\bhatches\b/g,'hatch').split(/\s+/).filter(Boolean)
+    const notice = document.querySelector('#notify')
+    const summary = filterNames.filter(k => params.has(k)).map(k => {
+      const field = filterForm.elements[k]
+      return field.selectedOptions?.[0]?.textContent || field.value
+    }).join(', ')
+    notice.href = 'https://wa.me/551935973002?text=' + encodeURIComponent('Olá! Quero receber um aviso neste WhatsApp quando chegar um veículo com este perfil: ' + summary + '.')
+    const hint = document.querySelector('#smart-hint') || document.createElement('p')
+    hint.id = 'smart-hint'
+    hint.textContent = [family && 'Para família: SUVs e sedãs.',work && 'Para trabalhar: hatches e sedãs a partir de 2018. Confira as regras do aplicativo.',economy && 'Econômicos: seleção de motores 1.0. O consumo varia com o uso.'].filter(Boolean).join(' ')
+    hint.hidden = !hint.textContent
+    grid.before(hint)
     const brand = params.get('marca')
     const category = params.get('tipo')
     const profile = params.get('perfil')
@@ -84,9 +109,14 @@ if (filterForm) {
     let count = 0
     for (const { car, node } of sorted) {
       const matchesText = !words.length || words.every(word =>
-        normalize([car.brand, car.model, car.version, car.year].join(' ')).includes(word)
+        normalize([car.brand, car.model, car.version, car.year, car.color, node.dataset.category].join(' ')).includes(word)
       )
       const matches = matchesText
+        && (!family || ['suv','seda'].includes(node.dataset.category))
+        && (!work || (car.year >= 2018 && ['hatch','seda'].includes(node.dataset.category)))
+        && (!economy || /^1[.,]0\b/.test(car.version))
+        && (priceLimit === undefined || (car.price > 0 && car.price <= priceLimit - Number(strictPrice)))
+        && (kmLimit === undefined || car.km <= kmLimit - Number(strictKm))
         && (!brand || car.brand === brand)
         && (!category || node.dataset.category === category)
         && (!matchesProfile || matchesProfile(car, node.dataset.category))

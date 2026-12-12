@@ -1,0 +1,74 @@
+#destaques{padding-top:32px}
+#destaques .section-heading p{display:none}
+.recent{padding-bottom:36px}
+.recent-link{padding:12px;border:1px solid var(--border);border-radius:12px;font-size:.85rem}
+.recent-link strong{display:block;color:var(--blue)}
+.recent-link img{height:105px;object-fit:contain;width:100%}
+.recent button,.chooser button,.r-controls button{border:1px solid #d5deeb;background:#fff;color:#263e5c;border-radius:24px;font-weight:700;padding:10px 18px;font-size:.875rem;min-height:44px}
+.chooser{display:flex;gap:8px;justify-content:center;padding:24px 0 0}
+.chooser [aria-pressed=true],.chooser button:hover,.r-controls button:enabled:hover{background:var(--blue);border-color:var(--blue);color:white}
+.discover,.discover>section{background:#f4f7fc}
+.discover>section{animation:show-option .35s ease-out}
+.discover .profiles{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+@keyframes show-option{from{opacity:.25;transform:translateY(7px)}}
+.trade{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center;padding:clamp(26px,5vw,72px);border-radius:20px;background:linear-gradient(130deg,#101723,#182e50 58%,#1367dd);overflow:hidden;position:relative;isolation:isolate}
+.trade>div{color:white}
+.trade p{color:#d9e6fb;margin:16px 0}
+.trade img{width:100%;height:auto;clip-path:ellipse(50% 49%);mix-blend-mode:multiply}
+.trade>div{position:relative}
+.trade>div:before{content:"";position:absolute;background:linear-gradient(150deg,#f8fbff,#bad7ff);bottom:0;width:100%;aspect-ratio:1.5;border-radius:50%;transform:rotate(-9deg);z-index:-1}
+.trade form{min-width:0;background:#fff}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.trade label,.trade input{min-width:0}
+.trade small{color:var(--muted)}
+.trade small a,.fineprint a,.voice-card a{text-decoration:underline;text-underline-offset:3px;color:#1457ac}
+.reviews{display:flex;gap:16px;overflow:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+.reviews .voice-card{flex:0 0 calc((100% - 32px)/3);scroll-snap-align:start;padding:22px;border-radius:16px;display:flex;flex-direction:column}
+.voice-card b{border-radius:50%;background:#e8f2ff;color:#1258ba;width:42px;line-height:42px;text-align:center;flex:none}
+.voice-card>span{color:var(--blue);letter-spacing:2px;margin-top:12px}
+.reviews p{font-size:.95rem;color:#344357;margin:6px 0 20px}
+.voice-card a{font-size:.84rem;font-weight:bold;margin-top:auto}
+.r-controls{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.r-controls button{font-size:22px;width:44px;padding:0}
+.r-controls button:disabled{opacity:.5;cursor:default}
+.test-drive{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;min-height:44px;color:#1658b4;margin-top:10px}
+.test-drive:hover{text-decoration:underline}
+.policy{max-width:740px}
+.policy h2{font-size:1.5rem}
+.policy p{margin:12px 0 28px}
+#smart-hint{font-size:.88rem;margin-bottom:16px}
+#empty a{margin:6px 4px}
+.deal{display:none}
+@media(max-width:950px){
+ .reviews .voice-card{flex-basis:46%}
+ .trade{gap:22px;padding:24px}
+}
+@media(max-width:760px){
+ .trade{grid-template-columns:minmax(0,1fr);padding:22px 14px 14px}
+ .trade>div{padding:0 8px}
+ .trade img,.trade>div:before{width:60%;margin:auto;left:20%}
+ .trade form{padding:16px}
+ .reviews .voice-card{flex-basis:87%;padding:18px}
+ .chooser{gap:5px}
+ .chooser button{font-size:clamp(.7rem,3.3vw,.86rem);padding:8px 10px}
+ .inventory-heading{padding:18px 0}
+ .inventory-heading h1{font-size:1.65rem}
+ .inventory-heading .trail,.inventory-heading p{display:none}
+ .inventory-bg{padding-top:10px}
+ .inventory .results-head{margin-bottom:10px}
+ #destaques .section-heading{flex-direction:row;align-items:center;justify-content:space-between}
+ #destaques h2,.recent h2{font-size:1.35rem}
+ #destaques .button{font-size:.75rem;padding:6px 9px;min-width:108px}
+ #destaques .button svg{display:none}
+ #destaques .home-cars{display:flex;overflow:auto;scroll-snap-type:x mandatory;gap:10px;padding:4px 0 8px}
+ #destaques .car-card{flex:0 0 46%;scroll-snap-align:start}
+ .recent .home-cars{grid-template-columns:1fr 1fr}
+ .deal{position:fixed;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:6px;background:white;padding:10px 5% calc(10px + env(safe-area-inset-bottom));box-shadow:0 -5px 22px #10223a17;z-index:7}
+ .deal .button{padding:10px;font-size:.82rem}
+ body:has(.deal) .footer{padding-bottom:100px}
+ body:has(.compare-bar:not([hidden])) .deal{display:none}
+}
+@media(max-width:370px){#destaques .car-card{flex-basis:76%}.deal svg{display:none}}
+@media(prefers-reduced-motion:reduce){.discover>section{animation:none}.reviews{scroll-behavior:auto}}
+.r-controls button[data-rotate]{width:auto;padding:0 16px;font-size:.85rem;margin-right:auto}
+@media(prefers-reduced-motion:reduce){.r-controls button[data-rotate]{display:none}}

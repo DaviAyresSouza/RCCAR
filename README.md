@@ -1,6 +1,6 @@
 # RC Car Multimarcas
 
-Site estático em HTML, CSS e JavaScript. Contém as seis páginas da loja, 54 fichas de veículos e os assets locais.
+Site estático em HTML, CSS e JavaScript. Contém as seis páginas da loja, política de privacidade, 53 fichas de veículos e os assets locais.
 
 ## GitHub Pages
 
@@ -16,4 +16,4 @@ Na pasta que contém `index.html`, execute `python3 -m http.server 8000` e abra 
 
 ## Conteúdo
 
-O catálogo é estático. Os nomes, datas, fotos de perfil e textos dos depoimentos são ilustrativos e identificados no site. Consulte [LEIA-ME.md](LEIA-ME.md) para fontes e informações sobre a manutenção.
+O catálogo é estático. As avaliações do Google trazem trechos, data e link para os originais. Consulte [LEIA-ME.md](LEIA-ME.md) para fontes e informações sobre a manutenção.
