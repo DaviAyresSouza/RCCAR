@@ -74,24 +74,30 @@
 html{scroll-padding-top:90px}
 .header{position:sticky;top:0;z-index:12;transition:background .32s,border-color .32s}
 .header.glass{background:#111927ce;backdrop-filter:blur(19px) saturate(155%);-webkit-backdrop-filter:blur(19px) saturate(155%);border-color:#ffffff30}
-.social{display:grid;place-items:center;color:#fff;width:38px;height:42px}
-.social:hover{color:#76baff}
 .header-button{white-space:nowrap}
 @media(min-width:851px) and (max-width:1190px){
 .header-inner{gap:10px;width:96%}
-.header-actions{gap:2px}
+.header-actions{gap:6px}
 #site-nav{gap:14px}
 #site-nav a{font-size:.79rem}
 .header-button{padding-inline:9px}
 .logo img{width:90px}
 }
-@media(min-width:851px) and (max-width:1030px){
-.header-actions .header-button{font-size:0;gap:0}
+@media(max-width:1030px){
+ .header-actions{--action-size:44px}
+ .header-actions :is(.icon-button,.header-button){width:var(--action-size);height:var(--action-size);min-height:0;padding:0;gap:0;font-size:0}
+ .header-actions svg{width:22px;height:22px}
 }
-@media(max-width:540px){
-.header-actions .header-button svg{width:22px;height:22px}
-.social{width:clamp(35px,10vw,44px);height:44px;flex:none}
-.header .logo img{width:clamp(75px,24vw,102px)}
+@media(max-width:600px){
+ .header-inner{width:calc(100% - 24px);gap:6px}
+ .header-actions{gap:6px}
+ .header .logo img{width:clamp(78px,24vw,102px)}
+}
+@media(max-width:365px){
+ .header-inner{width:calc(100% - 16px);gap:4px}
+ .header-actions{--action-size:40px;gap:4px}
+ .header-actions svg{width:20px;height:20px}
+ .js .menu-toggle{width:40px;height:40px;flex:none}
 }
 .credit-sheet{padding-bottom:60px}
 .credit-sheet p{max-width:60ch}
@@ -126,7 +132,7 @@ html{scroll-padding-top:90px}
 .camera i:nth-child(2){top:43px}.camera i:nth-child(3){top:24px;left:43px}
 @media(max-width:700px){.studio{min-height:424px}.device{width:155px;height:328px}.app-card{background:radial-gradient(ellipse at 55% 72%,#215798,#081323 63%)}}
 #site-nav .menu-consult{display:none}
-@media(max-width:540px){#site-nav .menu-consult{display:flex;gap:10px}}
+@media(max-width:850px){#site-nav .menu-consult{display:flex;gap:10px}}
 .app-card{grid-template-columns:46% 54%}
 .app-card.in-view{background:#061127 url(campanhas/v4-studio.webp) center /100% 100% no-repeat}
 .studio{min-height:clamp(435px,41vw,575px)}
@@ -234,10 +240,6 @@ body:has(.compare-bar:not([hidden])) .footer{padding-bottom:98px}
  .inventory-shortcuts button{display:none}
 }
 @media(max-width:600px){
- .header-inner,.header-actions{gap:clamp(3px,calc(4vw - 10px),6px)}
- .header-actions .header-button{width:44px;min-height:44px;font-size:0;gap:0;padding:0}
- .head-save{width:44px;height:44px}
- .header-inner{width:calc(100% - clamp(16px,calc(20vw - 48px),32px))}
  .campaign-hero{height:clamp(482px,128vw,530px)}
  .campaign-slide .hero-inner{padding-block:110px 82px}
  .campaign-slide.ano-novo .hero-inner{padding-top:24px}

@@ -113,6 +113,12 @@ intro_hash = b64encode(sha256(intro_head.split('<script>')[1].split('</script>')
 security = f'''<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' 'sha256-{intro_hash}'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com https://www.google.com https://www.rccar.com.br; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">'''
 
+# Refresh cached header styles and carousel behavior when their contents change.
+asset_versions = {
+ file: sha256((site/'assets'/file).read_bytes()).hexdigest()[:12]
+ for file in ('style.css', 'upgrade.css', 'campaigns.js')
+}
+
 def page(route,title,content,description,active=None):
  path = site / route
  path.mkdir(parents=True, exist_ok=True)
@@ -126,8 +132,8 @@ def page(route,title,content,description,active=None):
  <title>{title} | RC Car Rio Claro</title>{intro_head if not route else ''}
  <link rel="preload" href="/assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
- <link rel="stylesheet" href="/assets/style.css">
- <script defer src="/assets/stock.js"></script><script defer src="/assets/site.js"></script><script defer src="/assets/tools.js"></script><script defer src="/assets/campaigns.js"></script><link rel="stylesheet" href="/assets/upgrade.css"><script defer src="/assets/upgrade.js"></script>
+ <link rel="stylesheet" href="/assets/style.css?v={asset_versions['style.css']}">
+ <script defer src="/assets/stock.js"></script><script defer src="/assets/site.js"></script><script defer src="/assets/tools.js"></script><script defer src="/assets/campaigns.js?v={asset_versions['campaigns.js']}"></script><link rel="stylesheet" href="/assets/upgrade.css?v={asset_versions['upgrade.css']}"><script defer src="/assets/upgrade.js"></script>
 </head>
 <body>{intro_body if not route else ''}
  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -135,7 +141,7 @@ def page(route,title,content,description,active=None):
  {logo()}
  <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Abrir menu">{icon('menu')}</button>
  <nav id="site-nav" aria-label="Menu principal">{links(active)}<a class="menu-consult" href="{wa}" target="_blank" rel="noopener noreferrer">{icon('chat')} Fale com um consultor</a></nav>
- <div class="header-actions"><a class="social" href="https://www.instagram.com/rccar.rioclaro/" aria-label="Instagram da RC Car" target="_blank" rel="noopener noreferrer">{icon('instagram')}</a><a class="social" href="https://www.facebook.com/rccar.rioclaro" aria-label="Facebook da RC Car" target="_blank" rel="noopener noreferrer">{icon('facebook')}</a><button type="button" aria-label="Abrir favoritos" class="icon-button head-save" data-open-list="saved">{icon('heart')}<span data-saved-count hidden></span></button>{button('Fale com um consultor',wa,'header-button','chat',True)}</div>
+ <div class="header-actions"><a class="icon-button header-profile" href="https://www.instagram.com/rccar.rioclaro/" aria-label="Instagram da RC Car" target="_blank" rel="noopener noreferrer">{icon('instagram')}</a><a class="icon-button header-profile" href="https://www.facebook.com/rccar.rioclaro" aria-label="Facebook da RC Car" target="_blank" rel="noopener noreferrer">{icon('facebook')}</a><button type="button" aria-label="Abrir favoritos" class="icon-button head-save" data-open-list="saved">{icon('heart')}<span data-saved-count hidden></span></button>{button('Fale com um consultor',wa,'header-button','chat',True)}</div>
  </div></header>
  <main id="conteudo">{content}</main>
  <aside class="compare-bar" aria-label="Seleção para comparação" hidden data-compare-bar><span data-compare-count></span><button class="button primary" type="button" data-open-list="compare">Comparar</button><button type="button" class="icon-button" aria-label="Limpar comparação" data-clear-compare>{icon('close')}</button></aside>
