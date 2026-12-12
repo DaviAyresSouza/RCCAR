@@ -8,6 +8,8 @@ if (intro && introRoot.classList.contains('intro-playing')) {
     document.dispatchEvent(new Event('rccar:intro-finished'))
   }
 
+  intro.addEventListener('pointerdown', finishIntro, { once: true })
+  document.addEventListener('focusin', finishIntro, { once: true })
   intro.addEventListener('animationend', event => {
     if (event.target === intro && event.animationName === 'intro-fade') finishIntro()
   })

@@ -21,6 +21,13 @@ document.addEventListener('keydown', event => {
   }
 })
 
+function dismissMenu(event) {
+  if (menu.classList.contains('open') && !menu.contains(event.target) && !menuButton.contains(event.target)) setMenu(false)
+}
+document.addEventListener('pointerdown', dismissMenu)
+document.addEventListener('focusin', dismissMenu)
+matchMedia('(min-width: 851px)').addEventListener('change', () => setMenu(false))
+
 const initialQuery = new URLSearchParams(location.search)
 const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 const filterForm = document.querySelector('#filters')
@@ -34,8 +41,9 @@ if (filterForm) {
   const filterChips = document.querySelector('#active-filters')
   const quickLinks = [...document.querySelectorAll('.inventory-shortcuts a')]
   const carElements = [...grid.querySelectorAll('.car-card')]
-  const entries = stock.map((car, index) => ({ car, node: carElements[index] }))
-  const filterNames = ['q', 'marca', 'ano', 'preco', 'km', 'tipo', 'perfil']
+  const nodesById = new Map(carElements.map(node => [node.querySelector('[data-save]').dataset.save, node]))
+  const entries = stock.map(car => ({ car, node: nodesById.get(car.id) })).filter(entry => entry.node)
+  const filterNames = ['q', 'marca', 'ano', 'preco', 'km', 'tipo', 'perfil', 'cambio', 'cor']
   const compare = {
     menor: (a, b) => (a.car.price || Infinity) - (b.car.price || Infinity),
     maior: (a, b) => b.car.price - a.car.price,
@@ -47,11 +55,16 @@ if (filterForm) {
     return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('pt-BR')
   }
 
+  for (const entry of entries) {
+    const { brand, model, version, year, color, gear } = entry.car
+    entry.search = normalize([brand, model, version, year, color, gear, entry.node.dataset.category].join(' ')).replace(/hb 20/g, 'hb20')
+  }
+
   function readQuery(query) {
     filterForm.reset()
     for (const name of filterNames) {
       const control = filterForm.elements[name]
-      control.value = query.get(name) ?? ''
+      control.value = (query.get(name) ?? '').slice(0, 100)
       if (control.selectedIndex === -1) control.selectedIndex = 0
     }
     order.value = query.get('ordem') ?? ''
@@ -64,7 +77,7 @@ if (filterForm) {
       if (value.trim()) params.set(name, value.trim())
     }
     if (order.value) params.set('ordem', order.value)
-    let text = normalize(params.get('q') || '').replace(/r\$\s*/g,'').replace(/(\d)\.(?=\d{3}\b)/g,'$1')
+    let text = normalize(params.get('q') || '').replace(/hb 20/g,'hb20').replace(/r\$\s*/g,'').replace(/(\d)\.(?=\d{3}\b)/g,'$1')
     let priceLimit, kmLimit, strictKm, strictPrice
     text = text.replace(/\b(ate|menos de|abaixo de|por menos de)\s*(\d+)\s*(mil|k(?!m))?\s*(km|quilometros)?\b/g,
       (_,op,n,unit,km) => {
@@ -104,14 +117,16 @@ if (filterForm) {
     const year = Number(params.get('ano'))
     const maxPrice = Number(params.get('preco'))
     const maxKm = Number(params.get('km'))
+    const gear = params.get('cambio')
+    const color = params.get('cor')
     const sorted = order.value ? [...entries].sort(compare[order.value]) : entries
     const collection = document.createDocumentFragment()
     let count = 0
-    for (const { car, node } of sorted) {
-      const matchesText = !words.length || words.every(word =>
-        normalize([car.brand, car.model, car.version, car.year, car.color, node.dataset.category].join(' ')).includes(word)
-      )
-      const matches = matchesText
+    const reorder = sorted.some(({ node }, i) => grid.children[i] !== node)
+    for (const { car, node, search } of sorted) {
+      const matches = words.every(word => search.includes(word))
+        && (!gear || gear === car.gear)
+        && (!color || color === car.color)
         && (!family || ['suv','seda'].includes(node.dataset.category))
         && (!work || (car.year >= 2018 && ['hatch','seda'].includes(node.dataset.category)))
         && (!economy || /^1[.,]0\b/.test(car.version))
@@ -125,11 +140,15 @@ if (filterForm) {
         && (!maxKm || car.km <= maxKm)
       node.hidden = !matches
       if (matches) count++
-      collection.append(node)
+      if (reorder) collection.append(node)
     }
-    grid.append(collection)
+    if (reorder) grid.append(collection)
     resultCount.textContent = count === 1 ? '1 veículo' : count + ' veículos'
     empty.hidden = count !== 0
+    filterForm.querySelector('[data-apply]').textContent = count ? 'Ver ' + resultCount.textContent : 'Ver resultados'
+    const badge = filterButton.querySelector('[data-filter-count]')
+    badge.textContent = filterNames.filter(name => params.has(name)).length
+    badge.hidden = badge.textContent === '0'
     filterChips.replaceChildren()
     for (const name of filterNames) {
       const control = filterForm.elements[name]
@@ -150,34 +169,77 @@ if (filterForm) {
     }
     filterChips.hidden = !filterChips.childElementCount
     quickLinks.forEach(link => {
-      const kind = new URL(link.href).searchParams.get('tipo')
+      if (!link.dataset.path) link.dataset.path = link.href
+      const url = new URL(link.dataset.path)
+      const kind = url.searchParams.get('tipo')
+      // Changing the body style keeps the buyer's other choices.
+      for (const [key, value] of params) if (key !== 'tipo') url.searchParams.set(key, value)
+      link.href = url.href
       if (kind === category) link.setAttribute('aria-current', 'true')
       else link.removeAttribute('aria-current')
     })
     if (updateUrl && params.toString() !== location.search.slice(1)) {
-      history.pushState(null, '', params.size ? '?' + params : location.pathname)
+      const method = updateUrl === 'edit' && editing ? 'replaceState' : 'pushState'
+      history[method](null, '', params.size ? '?' + params : location.pathname)
+      editing = updateUrl === 'edit'
     }
   }
 
+  // Keep a shareable URL and group consecutive edits into a single history entry.
+  let pending, editing = false
+  filterForm.addEventListener('input', event => {
+    clearTimeout(pending)
+    pending = setTimeout(() => updateInventory('edit'), event.target.type === 'search' ? 160 : 0)
+  })
   filterButton.addEventListener('click', () => {
-    togglePanel(filterButton, filterForm, !filterForm.classList.contains('open'))
+    const opening = !filterForm.classList.contains('open')
+    togglePanel(filterButton, filterForm, opening)
+    if (!opening) updateInventory(true)
   })
   filterForm.addEventListener('submit', event => {
     event.preventDefault()
+    clearTimeout(pending)
+    editing = false
     updateInventory(true)
     if (getComputedStyle(filterButton).display !== 'none') {
       togglePanel(filterButton, filterForm, false)
-      filterButton.focus()
+      filterButton.focus({ preventScroll: true })
     }
+    document.querySelector('.inventory').scrollIntoView({ block: 'start' })
   })
   order.addEventListener('change', () => updateInventory(true))
   window.addEventListener('popstate', () => {
+    clearTimeout(pending)
+    editing = false
     readQuery(new URLSearchParams(location.search))
     updateInventory()
   })
   readQuery(initialQuery)
   updateInventory()
 }
+
+// Native lazy loading may still fetch an entire horizontal gallery at once.
+function loadNearViewport(selector, margin, load) {
+  const targets = document.querySelectorAll(selector)
+  if (!targets.length) return
+  if (!('IntersectionObserver' in window)) {
+    targets.forEach(load)
+    return
+  }
+  const observer = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue
+      observer.unobserve(target)
+      load(target)
+    }
+  }, { rootMargin: margin })
+  targets.forEach(target => observer.observe(target))
+}
+
+loadNearViewport('.car-image', '360px 100px', link => {
+  const template = link.querySelector('template[data-cover]')
+  if (template) template.replaceWith(template.content)
+})
 
 const financeForm = document.querySelector('#finance-form')
 const whatsapp = 'https://wa.me/551935973002'
@@ -223,7 +285,14 @@ if (financeForm) {
       + '. ' + estimate + ' (estimativa). ' + principalText + '.'
     result.querySelector('a').href = whatsapp + '?text=' + encodeURIComponent(message)
     result.hidden = false
+    result.scrollIntoView({ block: 'nearest' })
   })
+}
+
+for (const control of document.querySelectorAll('input[required]:not([type=number]), textarea[required]')) {
+  const validate = () => control.setCustomValidity(control.value && !control.value.trim() ? 'Preencha este campo.' : '')
+  control.addEventListener('input', validate)
+  control.addEventListener('change', validate)
 }
 
 const contactForm = document.querySelector('#contact-form')
@@ -232,8 +301,6 @@ if (contactForm) {
     event.preventDefault()
     const data = new FormData(contactForm)
     const lines = ['Olá! Meu nome é ' + data.get('nome').trim() + '.', data.get('mensagem').trim()]
-    const email = data.get('email').trim()
-    if (email) lines.push('Meu e-mail: ' + email)
     window.location.assign(whatsapp + '?text=' + encodeURIComponent(lines.join('\n')))
   })
 }
@@ -246,6 +313,9 @@ if (gallery) {
   const thumbs = [...gallery.querySelectorAll('[data-source]')]
   const strip = gallery.querySelector('.thumbnails')
   const stage = gallery.querySelector('.gallery-stage')
+  loadNearViewport('.thumbnails [data-source]', '100px', thumb => {
+    thumb.querySelector('img').src = thumb.dataset.source
+  })
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
   const vehicleName = document.querySelector('h1').textContent
   let current = 0

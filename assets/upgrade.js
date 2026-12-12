@@ -46,6 +46,7 @@
         const link = vehicleLink(car)
         link.className = 'recent-link'
         const image = new Image()
+        image.loading = 'lazy'
         image.src = new URL('assets/capas/' + id + '.webp',siteRoot)
         image.alt = ''
         link.prepend(image)
@@ -103,11 +104,6 @@
     reduced.addEventListener('change',fill)
     fill()
   })
-  const frame = document.querySelector('.credit-sheet iframe')
-  if (frame && location.hostname.replace(/^www\./,'') === 'rccar.com.br') {
-    // Avoid recursively embedding this page following a domain cutover.
-    frame.closest('section').innerHTML = '<h2>Ficha de financiamento</h2><a class="button primary" href="https://wa.me/551935973002?text=Quero%20a%20ficha%20de%20financiamento">Solicitar ficha ao consultor</a>'
-  }
   const orbit = document.querySelector('.orbit')
   if (!orbit) return
   const device = orbit.firstElementChild
@@ -120,6 +116,8 @@
   const loadPhone = new IntersectionObserver(([entry])=>{
     if(!entry.isIntersecting)return
     loadPhone.disconnect()
+    orbit.closest('.app-card').classList.add('in-view')
+    if (reduced.matches || navigator.connection?.saveData || !window.WebGLRenderingContext) return
     import('./phone.mjs').then(m=>m.phone(orbit)).then(fn=>{display=fn;paint()})
       .catch(()=>{ /* The layered CSS version remains interactive without WebGL. */ })
   },{rootMargin:'480px'})

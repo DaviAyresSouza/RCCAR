@@ -1,7 +1,6 @@
 import re
 from pathlib import Path
 from html import escape
-from urllib.parse import urlencode
 
 categories = {
  'suv': ('SUVs', 'Creta, Compass, Kicks e mais', ['2008','Captur','Compass','Corolla Cross','Creta','Duster','Ecosport','HR-V','Kicks','Pulse','Renegade','T-Cross','WR-V']),
@@ -47,10 +46,23 @@ descriptions = {
  'Yaris Hatch':'O Yaris Hatch é um compacto da Toyota com carroceria curta, pensado para uso urbano e deslocamentos cotidianos.',
 }
 
+def drivetrain(c, details):
+    fuel = next((s.split(':',1)[1] for s in details['spec'] if s.startswith('Combustível:')), '')
+    opts = details['options']
+    version = c['version']
+    option_map = {
+      'gear': next((o.removeprefix('Câmbio ').capitalize() for o in opts if o.startswith('Câmbio ')), ''),
+      'fuel': fuel,
+    }
+    if not option_map['gear']:
+        matched = re.search(r'AUTOM[ÁA]TIC[OA](?: CVT)?|MANUAL|\bCVT\b',version,re.I)
+        option_map['gear'] = matched[0].capitalize().replace('Cvt','CVT').replace('cvt','CVT') if matched else ''
+    return option_map
+
 def sections(c, details, icon, title):
     photos = [escape(u) for u in details['photos']]
     count = len(photos)
-    thumbs = ''.join(f'<button type="button" data-source="{url}" aria-label="Ver foto {i}" aria-pressed="{str(i==1).lower()}"><img src="{url}" alt="" width="92" height="63" loading="lazy"></button>' for i,url in enumerate(photos,1))
+    thumbs = ''.join(f'<button type="button" data-source="{url}" aria-label="Ver foto {i}" aria-pressed="{str(i==1).lower()}"><img alt="" width="92" height="63" decoding="async"></button>' for i,url in enumerate(photos,1))
     gallery = f'''<section class="gallery" aria-label="Fotos oficiais de {title}" data-gallery>
     <div class="gallery-stage"><a data-full-photo href="{photos[0]}" target="_blank" rel="noopener noreferrer" aria-label="Abrir foto em tamanho maior"><img data-main-photo class="vehicle-photo" src="{photos[0]}" width="640" height="480" alt="{title}, foto 1"></a>
     <button type="button" data-prev aria-label="Foto anterior">{icon('back')}</button>
@@ -62,13 +74,15 @@ def sections(c, details, icon, title):
     local_video = f"/assets/videos/{c['id']}.mp4"
     if (Path(__file__).resolve().parents[1] / local_video.lstrip('/')).is_file():
         video = f'''<section class="media-section portrait"><h2>Vídeo do veículo</h2>
-        <video class="vehicle-media" src="{local_video}" autoplay muted playsinline controls preload="metadata"></video></section>'''
-    elif video_id:
-        params = urlencode({'autoplay':1,'mute':1,'playsinline':1,'rel':0,'controls':0,'enablejsapi':1,'disablekb':1})
-        video = f'''<section class="media-section portrait" data-video-player><h2>Vídeo do veículo</h2>
-        <div class="portrait-screen"><iframe class="vehicle-media" title="Vídeo de {title}" src="https://www.youtube-nocookie.com/embed/{video_id}?{params.replace('&','&amp;')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-        <div class="video-controls" hidden><button type="button" data-video-play aria-label="Reproduzir vídeo">{icon('play')}</button><button type="button" data-video-sound aria-label="Ativar som">{icon('sound-off')}</button></div>
-        </div><a class="media-link" data-video-fallback href="https://www.youtube.com/watch?v={video_id}" target="_blank" rel="noopener noreferrer" hidden>Abrir vídeo em outra aba {icon('external')}</a></section>'''
+        <video class="vehicle-media" src="{local_video}" playsinline controls preload="none"></video></section>'''
+    elif video_id and re.fullmatch(r'[a-zA-Z0-9_-]{11}', video_id):
+        video = f'''<section class="media-section portrait"><h2>Vídeo do veículo</h2>
+        <div class="portrait-screen">
+        <button type="button" class="media-cover" data-embed>
+        <img src="{photos[0]}" alt="" width="640" height="480" loading="lazy">
+        <span>{icon('play')} Assistir pelo YouTube</span></button>
+        <template><iframe class="vehicle-media" title="Vídeo de {title}" src="https://www.youtube-nocookie.com/embed/{video_id}?autoplay=1&amp;playsinline=1&amp;rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></template>
+        </div><a class="media-link" href="https://www.youtube.com/watch?v={video_id}" target="_blank" rel="noopener noreferrer">Abrir no YouTube {icon('external')}</a></section>'''
     elif count > 1:
         video = f'''<section class="media-section" data-photo-tour><h2>Tour em fotos</h2>
         <div class="tour-stage"><img class="vehicle-media" data-tour-photo src="{photos[0]}" alt="{title} no tour em fotos" width="640" height="480" loading="lazy">
@@ -80,15 +94,7 @@ def sections(c, details, icon, title):
     opts_markup = ''
     if opts:
         opts_markup = '<details class="equipment"><summary>Equipamentos do anúncio <span>'+str(len(opts))+'</span></summary><ul>'+''.join(f'<li>{escape(item[:1].upper()+item[1:])}</li>' for item in opts)+'</ul></details>'
-    fuel = next((s.split(':',1)[1] for s in details['spec'] if s.startswith('Combustível:')), '')
-    version = c['version']
-    option_map = {
-      'gear': next((o.removeprefix('Câmbio ').capitalize() for o in opts if o.startswith('Câmbio ')), ''),
-      'fuel': fuel,
-    }
-    if not option_map['gear']:
-        matched = re.search(r'AUTOM[ÁA]TIC[OA](?: CVT)?|MANUAL|\bCVT\b',version,re.I)
-        option_map['gear'] = matched[0].capitalize().replace('Cvt','CVT').replace('cvt','CVT') if matched else ''
+    option_map = drivetrain(c, details)
     specs = [('calendar','Ano',str(c['year'])), ('gauge','Quilometragem',f"{c['km']:,}".replace(',','.')+' km')]
     for glyph,label in [('gear','Câmbio'),('fuel','Combustível')]:
         if option_map[glyph]:

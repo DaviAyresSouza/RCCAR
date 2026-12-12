@@ -69,13 +69,17 @@ function showSelection() {
   for (const car of cars) {
     const col = createElement('th')
     col.scope = 'col'
-    col.append(vehicleLink(car))
+    const photo = createElement('img')
+    photo.src = new URL('assets/capas/' + car.id + '.webp', siteRoot)
+    photo.alt = ''
+    col.append(photo, vehicleLink(car))
     header.append(col)
   }
   const rows = [
     ['Preço', car => car.price ? priceFormat.format(car.price) : 'Sob consulta'],
     ['Ano', car => String(car.year)],
-    ['Quilometragem', car => kmFormat.format(car.km) + ' km'],
+    ['Km', car => kmFormat.format(car.km) + ' km'],
+    ['Câmbio', car => car.gear || 'Consulte a loja'],
     ['Cor', car => car.color],
     ['Versão', car => car.version],
   ]
@@ -149,67 +153,19 @@ document.addEventListener('click', event => {
 })
 refreshSelection()
 
-const videoSection = document.querySelector('[data-video-player]')
-if (videoSection) {
-  const frame = videoSection.querySelector('iframe')
-  const controls = videoSection.querySelector('.video-controls')
-  const play = videoSection.querySelector('[data-video-play]')
-  const sound = videoSection.querySelector('[data-video-sound]')
-  const fallback = videoSection.querySelector('[data-video-fallback]')
-  const hostSource = new URL(frame.src)
-  hostSource.searchParams.set('origin', location.origin)
-  frame.src = hostSource.href
-  let player
-  let settled = false
-  const paths = {
-    play: 'm8 5 12 7-12 7z',
-    pause: 'M9 5v14m6-14v14',
-    muted: 'M3 10h4l5-4v12l-5-4H3zm13 0 5 5m0-5-5 5',
-    sound: 'M3 10h4l5-4v12l-5-4H3zm13-2a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14',
+// Inert templates make no third-party requests before activation.
+for (const button of document.querySelectorAll('[data-embed]')) {
+  if (button.hasAttribute('data-credit') && location.hostname.replace(/^www\./, '') === 'rccar.com.br') {
+    button.hidden = true
+    continue
   }
-
-  function updateVideoControls() {
-    const state = player.getPlayerState()
-    const playing = state === 1 || state === 3
-    const muted = player.isMuted()
-    play.setAttribute('aria-label', playing ? 'Pausar vídeo' : 'Reproduzir vídeo')
-    play.firstElementChild.firstElementChild.setAttribute('d', playing ? paths.pause : paths.play)
-    sound.setAttribute('aria-label', muted ? 'Ativar som' : 'Silenciar vídeo')
-    sound.firstElementChild.firstElementChild.setAttribute('d', muted ? paths.muted : paths.sound)
-  }
-
-  window.onYouTubeIframeAPIReady = () => {
-    player = new window.YT.Player(frame, {
-      events: {
-        onReady() {
-          settled = true
-          controls.hidden = false
-          fallback.hidden = true
-          player.mute()
-          player.playVideo()
-          updateVideoControls()
-        },
-        onStateChange() {
-          if (settled) updateVideoControls()
-        },
-        onError() { fallback.hidden = false },
-      },
-    })
-  }
-  play.addEventListener('click', () => {
-    if ([1, 3].includes(player.getPlayerState())) player.pauseVideo()
-    else player.playVideo()
-  })
-  sound.addEventListener('click', () => {
-    if (player.isMuted()) player.unMute()
-    else player.mute()
-    updateVideoControls()
-  })
-  const script = document.createElement('script')
-  script.src = 'https://www.youtube.com/iframe_api'
-  script.onerror = () => { fallback.hidden = false }
-  document.head.append(script)
-  setTimeout(() => { if (!settled) fallback.hidden = false }, 8000)
+  button.addEventListener('click', () => {
+    const template = button.nextElementSibling
+    const frame = template.content.querySelector('iframe')
+    const target = button.closest('.map-prompt') || button
+    target.replaceWith(frame)
+    frame.focus({ preventScroll: true })
+  }, { once: true })
 }
 
 document.querySelectorAll('[data-down]').forEach(button => {
@@ -250,6 +206,7 @@ for (const button of contactTopics) {
       message.value = (button.dataset.topic + '\n' + message.value).slice(0, message.maxLength)
     }
     contactTopics.forEach(topic => topic.setAttribute('aria-pressed', String(topic === button)))
+    message.dispatchEvent(new Event('input'))
     message.focus()
     message.setSelectionRange(message.value.length, message.value.length)
   })

@@ -2,21 +2,21 @@
 .intro-playing{overflow:hidden;background:#000}
 .intro-playing .brand-intro{
  position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;
- background:#000;animation:intro-fade .32s ease 1.78s both;
+ background:#000;animation:intro-fade 0.16s ease 0.89s both;
 }
 .brand-intro .intro-logo{
  width:min(69vw,460px);height:auto;overflow:visible;
 }
-.intro-logo .letter{transform-box:fill-box;transform-origin:50% 85%;animation:intro-skid .76s cubic-bezier(.16,.77,.15,1) both}
-.intro-logo .letter:nth-child(2){animation-delay:.04s}
-.intro-logo .letter:nth-child(3){animation-delay:.08s}
-.intro-logo .letter:nth-child(4){animation-delay:.12s}
-.intro-logo .letter:nth-child(5){animation-delay:.16s}
-.intro-logo #car-symbol{transform-box:fill-box;transform-origin:center bottom;animation:intro-drop .64s cubic-bezier(.36,0,.68,1) .72s both}
-.intro-logo #wordmark{transform-box:fill-box;transform-origin:center bottom;animation:intro-weight .4s ease-out 1.17s both}
-.intro-logo .intro-trails{animation:intro-trails .62s ease-out .11s both}
-.intro-logo .intro-pulse{transform-box:fill-box;transform-origin:center;animation:intro-pulse .46s ease-out 1.17s both}
-.intro-logo .intro-sparks{transform-box:fill-box;transform-origin:50% 65%;animation:intro-sparks .42s ease-out 1.17s both}
+.intro-logo .letter{transform-box:fill-box;transform-origin:50% 85%;animation:intro-skid 0.38s cubic-bezier(.16,.77,.15,1) both}
+.intro-logo .letter:nth-child(2){animation-delay:0.02s}
+.intro-logo .letter:nth-child(3){animation-delay:0.04s}
+.intro-logo .letter:nth-child(4){animation-delay:0.06s}
+.intro-logo .letter:nth-child(5){animation-delay:0.08s}
+.intro-logo #car-symbol{transform-box:fill-box;transform-origin:center bottom;animation:intro-drop 0.32s cubic-bezier(.36,0,.68,1) 0.36s both}
+.intro-logo #wordmark{transform-box:fill-box;transform-origin:center bottom;animation:intro-weight 0.2s ease-out 0.585s both}
+.intro-logo .intro-trails{animation:intro-trails 0.31s ease-out 0.055s both}
+.intro-logo .intro-pulse{transform-box:fill-box;transform-origin:center;animation:intro-pulse 0.23s ease-out 0.585s both}
+.intro-logo .intro-sparks{transform-box:fill-box;transform-origin:50% 65%;animation:intro-sparks 0.21s ease-out 0.585s both}
 @keyframes intro-skid{
  0%{opacity:0;transform:translateX(-90vw) skewX(-21deg) scaleX(1.28)}
  30%{opacity:1}

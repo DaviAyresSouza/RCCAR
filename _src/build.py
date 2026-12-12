@@ -3,7 +3,9 @@ from html import escape
 from urllib.parse import quote
 import json
 import re
-from vehicle_content import categories, sections
+from vehicle_content import categories, sections, drivetrain
+from hashlib import sha256
+from base64 import b64encode
 from home_campaigns import campaign_hero, brand_section, lifestyle_section, styles
 
 site = Path(__file__).resolve().parents[1]
@@ -12,6 +14,9 @@ stock = json.loads(stock_script.split(';\n')[0].removeprefix('const stock = '))
 featured = json.loads(stock_script.split('const featured = ')[1].strip().rstrip(';'))
 nav = [('', 'Início'), ('estoque','Estoque'), ('a-empresa','A empresa'), ('financiamento','Financiamento'), ('localizacao','Localização'), ('contato','Contato')]
 vehicle_details = json.loads((site/'_src/details-local.json').read_text())
+for car in stock:
+ gear = drivetrain(car, vehicle_details[car['id']])['gear']
+ car['gear'] = 'Automático' if 'CVT' in gear else gear
 category_for = {model: kind for kind, (_, _, models) in categories.items() for model in models}
 preparation = {'7726757','7771376','7760779','7760780','7762959','7763570'}
 official = 'https://www.rccar.com.br'
@@ -66,7 +71,7 @@ def links(active=None):
 intro_head = '''
 <script>
 (() => {
-  if (location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  if (navigator.connection?.saveData || location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) return
   try {
     if (sessionStorage.getItem('rccar-intro-seen')) return
     sessionStorage.setItem('rccar-intro-seen', '1')
@@ -79,7 +84,7 @@ intro_head = '''
       document.documentElement.classList.remove('intro-playing')
       document.dispatchEvent(new Event('rccar:intro-finished'))
     }
-  }, 2600)
+  }, 1500)
 })()
 </script>
 <link rel="stylesheet" href="/assets/intro.css">
@@ -103,6 +108,11 @@ intro_svg = intro_svg.replace('<g id="car-symbol"', '''
   <g id="car-symbol"''', 1)
 intro_body = f'\n <div class="brand-intro" aria-hidden="true">{intro_svg}</div>'
 
+# Authorize only the exact early intro script and local application code.
+intro_hash = b64encode(sha256(intro_head.split('<script>')[1].split('</script>')[0].encode()).digest()).decode()
+security = f'''<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' 'sha256-{intro_hash}'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com https://www.google.com https://www.rccar.com.br; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">'''
+
 def page(route,title,content,description,active=None):
  path = site / route
  path.mkdir(parents=True, exist_ok=True)
@@ -110,9 +120,11 @@ def page(route,title,content,description,active=None):
  doc=f'''<!doctype html>
 <html lang="pt-BR">
 <head>
- <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta charset="utf-8">{security}
+ <meta name="viewport" content="width=device-width, initial-scale=1">
  <meta name="description" content="{escape(description)}"><meta name="theme-color" content="#181b20">
  <title>{title} | RC Car Rio Claro</title>{intro_head if not route else ''}
+ <link rel="preload" href="/assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
  <link rel="stylesheet" href="/assets/style.css">
  <script defer src="/assets/stock.js"></script><script defer src="/assets/site.js"></script><script defer src="/assets/tools.js"></script><script defer src="/assets/campaigns.js"></script><link rel="stylesheet" href="/assets/upgrade.css"><script defer src="/assets/upgrade.js"></script>
@@ -131,7 +143,8 @@ def page(route,title,content,description,active=None):
  <p class="visually-hidden" id="selection-status" role="status"></p>
  <footer class="footer"><div class="wrap">
  <div class="footer-grid">
- <div>{logo()}<p>Multimarcas em Rio Claro, SP.</p></div>
+ <div>{logo()}<p>Multimarcas em Rio Claro, SP.</p>
+ <div class="social-links"><a href="https://www.instagram.com/rccar.rioclaro/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.facebook.com/rccar.rioclaro" target="_blank" rel="noopener noreferrer">Facebook</a></div></div>
  <div><strong>Explore</strong><nav aria-label="Links do rodapé">{links()}<a href="/#aplicativo">Aplicativo</a><a href="/#troca">Venda ou troque</a><a href="/privacidade/">Privacidade</a></nav></div>
  <div><strong>Visite a loja</strong><a href="/localizacao">{address}<br>{district}</a><a href="{tel}">{phone}</a></div>
  </div>
@@ -152,8 +165,8 @@ def card(c):
  photo_label = "\n<span class=\"prep-label\">Em preparação</span>" if c['id'] in preparation else ""
  return f'''<article class="car-card" data-category="{category_for[c['model']]}">
  <button class="icon-button card-save" type="button" data-save="{c['id']}" aria-label="Salvar {name(c)}" aria-pressed="false">{icon('heart')}</button>
- <a class="car-image" href="/veiculo/{c['id']}" aria-label="Ver {name(c)}"><img src="{cover}" alt="{name(c)}" width="840" height="560" loading="lazy">{photo_label}</a>
- <div class="car-content"><div class="specs"><span>{c['year']}</span><span>{c['km']:,} km</span></div><h3>{name(c)}</h3><p class="version">{escape(c['version'])}</p>
+ <a class="car-image" href="/veiculo/{c['id']}" aria-label="Ver {name(c)}"><template data-cover><img src="{cover}" alt="{name(c)}" width="840" height="560" decoding="async"></template><noscript><img src="{cover}" alt="{name(c)}" width="840" height="560" loading="lazy"></noscript>{photo_label}</a>
+ <div class="car-content"><div class="specs"><span>{c['year']}</span><span>{c['km']:,} km</span></div><h3><a href="/veiculo/{c['id']}">{name(c)}</a></h3><p class="version">{escape(c['version'])}</p>
  <a class="car-bottom" href="/veiculo/{c['id']}" aria-label="Ver detalhes de {name(c)}"><strong>{money(c['price']) if c['price'] else 'Sob consulta'}</strong><span>{icon('external')}</span></a><button class="card-compare" type="button" data-compare="{c['id']}" aria-pressed="false">{icon('compare')} Comparar</button></div></article>'''.replace(f"{c['km']:,} km",f"{c['km']:,}".replace(',','.')+' km')
 def select(label,key,options,default):
  return f'<label>{label}<select name="{key}"><option value="">{default}</option>'+''.join(f'<option value="{escape(str(v))}">{escape(str(t))}</option>' for v,t in options)+'</select></label>'
@@ -178,20 +191,20 @@ page('', 'Seminovos e multimarcas'  ,f'''
  {campaign_hero(button,icon,wa)}
  <div class="wrap home-search"><form class="search-panel" action="/estoque" method="get">
  {select('Marca','marca',brand_options,'Todas')}
- <label>Busca livre<input name="q" placeholder="SUV até 90 mil"></label>
- {select('Faixa de preço','preco',prices,'Qualquer valor')}
+ <label class="query">Modelo ou característica<input name="q" type="search" maxlength="100" placeholder="Ex. SUV até 90 mil"></label>
+ {select('Preço máximo','preco',prices,'Sem limite')}
  <button class="button primary" type="submit">{icon('search')} Buscar veículos</button>
  </form><div class="budget-row"><strong>Por orçamento</strong>{budget_links()}</div></div>
 
  <section class="wrap section" id="destaques">
- <div class="section-heading"><div><h2>Veículos em destaque</h2><p>Consulte preços e quilometragem dos seminovos selecionados.</p></div>{button('Ver todo o estoque','/estoque','outline')}</div>
+ <div class="section-heading"><div><h2>Veículos em destaque</h2></div>{button('Ver estoque','/estoque','outline')}</div>
  <div class="car-grid home-cars">{''.join(card(next(c for c in stock if c['id']==i)) for i in home_featured)}</div>
  </section>
  <section class="wrap recent" hidden><div class="section-heading"><h2>Vistos recentemente</h2><button type="button" data-forget>Limpar histórico</button></div><div class="car-grid home-cars"></div></section>
  <div class="discover"><div class="wrap chooser" aria-label="Explorar o estoque"><button aria-pressed="true" data-view="marcas">Marcas</button><button aria-pressed="false" data-view="estilos">Estilo de vida</button><button aria-pressed="false" data-view="tipos">Carroceria</button></div>
  {brand_section(brands)}
  {lifestyle_section(icon)}
-  <section class="profile-section" id="tipos"><div class="wrap section"><div class="section-heading"><h2>Explore por carroceria</h2></div><div class="profiles">{category_tiles}</div><div class="model-index"><div><h3>Busque por modelo</h3><p>Veja as unidades disponíveis no catálogo.</p></div><div class="model-tiles">{model_tiles}</div></div></div></section>
+  <section class="profile-section" id="tipos" hidden><div class="wrap section"><div class="section-heading"><h2>Explore por carroceria</h2></div><div class="profiles">{category_tiles}</div><div class="model-index"><div><h3>Busque por modelo</h3><p>Veja as unidades disponíveis no catálogo.</p></div><div class="model-tiles">{model_tiles}</div></div></div></section>
 </div>
  <section class="wrap section" id="troca"><div class="trade">
  <div><h2>Seu carro pode ser a entrada do próximo.</h2><p>Conte um pouco sobre seu veículo e peça uma avaliação à equipe da RC Car.</p>
@@ -212,10 +225,10 @@ page('', 'Seminovos e multimarcas'  ,f'''
  <div class="app-card" data-site-reveal>
  <div class="app-copy"><h2>A RC Car no seu bolso.</h2><p>Consulte o estoque, explore as fotos dos veículos e simule seu financiamento no app RC Car Multimarcas.</p>
  <div class="app-downloads">
- <a href="https://apps.apple.com/br/app/rc-car-multimarcas/id6760470386" target="_blank" rel="noopener noreferrer"><img src="/assets/app/app-store.svg" alt="Baixar na App Store" width="250" height="83"></a>
- <a href="https://play.google.com/store/apps/details?id=com.rccarmultimarcas.android&amp;hl=pt_BR" target="_blank" rel="noopener noreferrer"><img src="/assets/app/google-play.png" alt="Disponível no Google Play" width="250" height="83"></a></div></div>
+ <a href="https://apps.apple.com/br/app/rc-car-multimarcas/id6760470386" target="_blank" rel="noopener noreferrer"><img loading="lazy" src="/assets/app/app-store.svg" alt="Baixar na App Store" width="250" height="83"></a>
+ <a href="https://play.google.com/store/apps/details?id=com.rccarmultimarcas.android&amp;hl=pt_BR" target="_blank" rel="noopener noreferrer"><img loading="lazy" src="/assets/app/google-play.png" alt="Disponível no Google Play" width="250" height="83"></a></div></div>
  <div class="studio"><div class="orbit" tabindex="0" role="slider" aria-label="Girar celular em 3D" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0">
- <div class="device"><div class="face"><img src="/assets/app/screen.webp" draggable="false" alt="Tela inicial do aplicativo RC Car Multimarcas"></div>
+ <div class="device"><div class="face"><img loading="lazy" src="/assets/app/screen.webp" draggable="false" alt="Tela inicial do aplicativo RC Car Multimarcas"></div>
  <div class="back"><span class="camera"><i></i><i></i><i></i></span><img alt="" src="/assets/logo.svg"></div></div>
  </div><small>Arraste para girar em 360°</small></div>
  </div></div></section>
@@ -232,22 +245,24 @@ page('', 'Seminovos e multimarcas'  ,f'''
  ''','Consulte seminovos multimarcas, simule seu financiamento e visite a RC Car em Rio Claro.')
 page('estoque','Estoque',f'''
  <section class="page-head inventory-heading"><div class="wrap">{trail('Estoque')}<h1>Estoque de seminovos</h1><p>Filtre, salve favoritos e compare até três veículos.</p></div></section>
- <div class="inventory-shortcuts"><div class="wrap"><a href="/estoque">Todos os veículos</a>{''.join(f'<a href="/estoque?tipo={kind}">{t[0]}</a>' for kind,t in categories.items())}<button type="button" data-open-list="saved">{icon('heart')} Favoritos</button></div></div>
+ <div class="inventory-shortcuts"><div class="wrap"><a href="/estoque">Todos</a>{''.join(f'<a href="/estoque?tipo={kind}">{t[0]}</a>' for kind,t in categories.items())}<button type="button" data-open-list="saved">{icon('heart')} Favoritos</button></div></div>
  <section class="inventory-bg"><div class="wrap inventory">
- <button type="button" class="button outline filter-toggle" aria-controls="filters" aria-expanded="false">{icon('filter')} Filtros</button>
+ <button type="button" class="button outline filter-toggle" aria-controls="filters" aria-expanded="false">{icon('filter')} Filtros <span data-filter-count hidden></span></button>
  <form class="filters" id="filters" action="/estoque" method="get">
  <div class="filter-head"><h2>Filtros</h2><a href="/estoque" id="clear-filters">Limpar</a></div>
- <label>Busca livre<input name="q" placeholder="SUV automático até 90 mil"></label>
- {select('Marca','marca',brand_options,'Todas as marcas')}
- {select('Carroceria','tipo',[(kind,t[0]) for kind,t in categories.items()],'Todas as carrocerias')}
- {select('Perfil de uso','perfil',[(kind,t[0]) for kind,t in styles.items()],'Todos os perfis')}
- {select('Ano','ano',year_options,'Todos os anos')}
- {select('Preço máximo','preco',prices,'Qualquer valor')}
- {select('Quilometragem máxima','km',[(k,f'{k:,} km'.replace(',','.')) for k in (30000,60000,90000,120000,150000)],'Qualquer quilometragem')}
- <button class="button primary" type="submit">{icon('search')} Aplicar filtros</button>
+ <label class="query">Busca livre<input type="search" name="q" maxlength="100" placeholder="Ex. Argo ou SUV"></label>
+ {select('Marca','marca',brand_options,'Todas')}
+ {select('Carroceria','tipo',[(kind,t[0]) for kind,t in categories.items()],'Todas')}
+ {select('Câmbio','cambio',[(g,g) for g in sorted({c['gear'] for c in stock if c['gear']})],'Todos')}
+ {select('Cor','cor',[(v,v) for v in sorted({c['color'] for c in stock})],'Todas')}
+ {select('Ano','ano',year_options,'Todos')}
+ {select('Preço máximo','preco',prices,'Sem limite')}
+ {select('Quilometragem máxima','km',[(k,f'{k:,} km'.replace(',','.')) for k in (30000,60000,90000,120000,150000)],'Sem limite')}
+ {select('Perfil de uso','perfil',[(kind,t[0]) for kind,t in styles.items()],'Todos')}
+ <button class="button primary" type="submit">{icon('search')} <span data-apply>Aplicar filtros</span></button>
  </form>
  <div class="results"><div class="results-head"><p id="result-count" role="status">{len(stock)} veículos</p>
- {select('Ordenar por','ordem',[('menor','Menor preço'),('maior','Maior preço'),('ano','Mais recentes'),('km','Menor quilometragem')],'Padrão')}
+ {select('Ordenar por','ordem',[('menor','Menor preço'),('maior','Maior preço'),('ano','Mais novos'),('km','Menor km')],'Padrão')}
  </div><div class="active-filters" id="active-filters" hidden></div><p class="profile-note" id="profile-note" hidden>Confira os requisitos de ano e modelo no aplicativo da sua cidade.</p><div class="car-grid stock-cars" id="results-grid">{''.join(card(c) for c in stock)}</div>
  <div id="empty" class="panel" hidden><h2>Nenhum veículo encontrado</h2><p>Peça à equipe para avisar pelo WhatsApp quando chegar um carro com esse perfil. Confirme o pedido na conversa.</p><a class="button primary" id="notify" href="{wa}">Quero ser avisado</a> {button('Limpar filtros','/estoque','outline')}</div>
  </div></div></section>
@@ -263,14 +278,13 @@ for c in stock:
  <div class="model-description"><section class="product-basics"><h2>Informações do veículo</h2><dl class="vehicle-spec">{specs}</dl></section>{about}</div>
  </div>
  <div class="vehicle-side"><article class="panel buy-panel"><div class="buy-price"><div><p>Preço anunciado</p><h2>{money(c['price']) if c['price'] else 'Preço sob consulta'}</h2></div><button class="icon-button" type="button" data-save="{c['id']}" aria-label="Salvar {name(c)}" aria-pressed="false">{icon('heart')}</button></div>
- <p class="buy-summary">{c['year']} <span aria-hidden="true">·</span> {f"{c['km']:,}".replace(',','.')} km</p>
+ <p class="buy-summary">{c['year']} <span aria-hidden="true">·</span> {f"{c['km']:,}".replace(',','.')} km{(' · ' + escape(c['gear'])) if c['gear'] else ''}</p>
  {button('Consultar disponibilidade',wa+'?text='+message,'primary','chat',True)}
  <div class="buy-finance"><h3>Planeje as parcelas</h3><p>Simule com o preço deste veículo e a entrada que cabe no seu orçamento.</p>
  {button('Simular financiamento',f"/financiamento?veiculo={c['id']}",'outline','finance')}</div>
  <a class="test-drive" href="{wa}?text={quote("Olá! Gostaria de combinar um test-drive do "+name(c)+" "+str(c["year"])+" (ref. "+c["id"]+"). Quais horários estão disponíveis?")}" target="_blank" rel="noopener noreferrer">Solicitar test-drive {icon('arrow')}</a>
  </article>{media}</div></section>
  <aside class="deal" hidden><strong>{money(c["price"]) if c["price"] else name(c)}</strong>{button("Falar no WhatsApp",wa+"?text="+message,"primary","chat",True)}</aside>
- <section class="vehicle-credit"><div class="wrap"><div><h2>Calcule antes de decidir</h2><p>Veja uma estimativa para diferentes entradas, prazos e taxas.</p></div>{button('Calcular parcelas',f"/financiamento?veiculo={c['id']}",'primary','finance')}</div></section>
  <section class="profile-section"><div class="wrap section"><div class="section-heading"><h2>Veja também no estoque</h2>{button('Ver mais veículos','/estoque?tipo='+category_for[c['model']],'outline')}</div><div class="car-grid home-cars">{''.join(card(other) for other in related[:4])}</div></div></section>''',f"Confira o {c['brand'].title()} {c['model']} {c['year']} da RC Car.",active='estoque')
 def simple(route,title,lead,content):
  page(route,title,f'<section class="page-head"><div class="wrap">{trail(title)}<h1>{title}</h1><p>{lead}</p></div></section>{content}',lead)
@@ -292,10 +306,10 @@ simple('a-empresa','A empresa','Conheça a RC Car Multimarcas, em Rio Claro.',f'
  ''')
 simple('financiamento','Financiamento','Estime o valor das parcelas e converse com a RC Car.',f'''
  <section class="wrap section split">
- <div class="info"><h2>Planeje sua compra</h2><p>Informe o preço do carro, a entrada, o prazo e uma taxa mensal para calcular uma parcela estimada.</p>
+ <div class="info finance-info"><h2>Planeje sua compra</h2><p>Ajuste a entrada e o prazo para comparar as parcelas antes de solicitar uma análise de crédito.</p>
  <div class="info-block"><h3>Ficha de financiamento</h3><p>Solicite a análise de crédito pelo formulário da RC Car.</p><a class="button outline" href="#ficha">Preencher ficha {icon('arrow')}</a></div><img class="finance-preview" src="/assets/negocie.webp" width="1200" height="800" alt="" loading="lazy"></div>
- <form class="panel form" id="finance-form"><h2>Simular parcelas</h2><p id="selected-car" hidden></p>
- <label>Valor do veículo (R$)<input type="number" name="valor" min="1" step="0.01" inputmode="decimal" required></label>
+ <form class="panel form" id="finance-form" method="dialog"><h2>Simular parcelas</h2><p id="selected-car" hidden></p>
+ <label>Valor do veículo (R$)<input type="number" name="valor" min="1" max="999999999" step="0.01" inputmode="decimal" required></label>
  <label>Entrada (R$)<input type="number" name="entrada" min="0" step="0.01" inputmode="decimal" value="0" required></label>
  <div class="preset-row" aria-label="Percentuais de entrada"><button type="button" data-down="0.20">20% de entrada</button><button type="button" data-down="0.30">30% de entrada</button><button type="button" data-down="0.50">50% de entrada</button></div>
  <div class="form-row"><label>Prazo<select name="prazo">{''.join(f'<option value="{n}"'+(' selected' if n==48 else '')+f'>{n} meses</option>' for n in (6,12,18,24,36,48,60))}</select></label><label>Taxa mensal (%)<input type="number" name="taxa" min="0" max="100" step="0.01" value="2.00" inputmode="decimal" required></label></div>
@@ -304,9 +318,10 @@ simple('financiamento','Financiamento','Estime o valor das parcelas e converse c
  <div id="finance-result" class="finance-result" hidden><p><strong id="payment" aria-live="polite"></strong></p><p id="financed"></p><p id="finance-total"></p>{button('Conversar sobre a simulação',wa,'outline','chat',True)}</div>
  </form></section>
  <section class="wrap credit-sheet" id="ficha">
- <div class="section-heading"><div><h2>Ficha de financiamento</h2><p>Preencha seus dados pessoais, profissionais e referências no formulário oficial abaixo. O envio é feito diretamente à RC Car.</p></div>
- {button('Abrir em outra aba',official+'/financiamento#frm-financiamento','outline','external',True)}</div>
- <iframe loading="lazy" title="Ficha oficial de financiamento da RC Car" src="{official}/financiamento#frm-financiamento" referrerpolicy="no-referrer"></iframe>
+ <div class="section-heading"><div><h2>Ficha de financiamento</h2><p>A análise de crédito é feita no formulário oficial da RC Car. Confira o endereço www.rccar.com.br antes de informar seus dados.</p></div>
+ {button('Abrir ficha oficial',official+'/financiamento#frm-financiamento','outline','external',True)}</div>
+ <button class="button outline" type="button" data-embed data-credit>Carregar ficha nesta página</button>
+ <template><iframe title="Ficha oficial de financiamento da RC Car" src="{official}/financiamento#frm-financiamento" referrerpolicy="no-referrer"></iframe></template>
  </section>''')
 simple('localizacao','Localização','Visite a loja da RC Car em Rio Claro, SP.',f'''
  <div class="wrap location-front">{store_front}</div>
@@ -314,27 +329,28 @@ simple('localizacao','Localização','Visite a loja da RC Car em Rio Claro, SP.'
  <div class="info"><h2>Como chegar</h2><p>{address}<br>{district}<br>CEP 13504-175</p><p>Confirme com a equipe se o veículo que você quer ver está disponível antes de ir à loja.</p>
  <div class="actions">{button('Traçar rota',maps,'primary','pin',True)}{button('Ligar para a loja',tel,'outline','phone')}<button type="button" class="button outline" data-copy-address="{address}, {district}, 13504-175">Copiar endereço</button></div>
  </div>
- <iframe title="Mapa da RC Car em Rio Claro" src="https://www.google.com/maps?q={maps_query}&amp;output=embed" width="680" height="495" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+ <div class="map-slot"><div class="map-prompt">{icon('pin')}<h2>RC Car Multimarcas</h2><p>{address} · Rio Claro, SP</p>
+ <button class="button outline" type="button" data-embed>Carregar Google Maps</button>
+ <template><iframe title="Mapa da RC Car em Rio Claro" src="https://www.google.com/maps?q={maps_query}&amp;output=embed" width="680" height="495" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></template></div></div>
  </section>''')
 simple('contato','Contato','Fale com a equipe da RC Car sobre veículos, visitas ou financiamento.',f'''
  <section class="wrap section split"><div class="info"><h2>Fale com a loja</h2>
  <div class="contact-links"><a href="{tel}">{icon('phone')} {phone}</a><a href="{wa}" target="_blank" rel="noopener noreferrer">{icon('chat')} Conversar pelo WhatsApp</a><a href="/localizacao">{icon('pin')} <span>{address}<br>{district}</span></a></div>
  {button('Pedir avaliação do usado','/#troca','outline')}
- </div><form class="panel form" id="contact-form" action="{wa}" method="get">
+ </div><form class="panel form" id="contact-form" method="dialog">
  <h2>Escreva sua mensagem</h2><div><strong>Qual é o assunto?</strong><div class="contact-topics" aria-label="Assuntos">
  <button type="button" data-topic="Gostaria de saber se este veículo está disponível: " aria-pressed="false">Disponibilidade</button>
  <button type="button" data-topic="Gostaria de saber mais sobre as opções de financiamento." aria-pressed="false">Financiamento</button>
  <button type="button" data-topic="Gostaria de combinar uma visita à loja." aria-pressed="false">Visita à loja</button>
  </div></div><label>Nome<input name="nome" autocomplete="name" maxlength="100" required></label>
- <label>E-mail <span class="optional">(opcional)</span><input name="email" autocomplete="email" type="email" maxlength="150"></label>
  <label>Mensagem<textarea name="mensagem" maxlength="800" rows="5" required></textarea></label>
  <button class="button primary" type="submit">{icon('chat')} Continuar no WhatsApp</button>
- <p class="fineprint">Revise no WhatsApp antes de enviar. <a href="/privacidade/">Privacidade</a></p></form></section>''')
+ <p class="fineprint">Ao continuar, seu nome e a mensagem serão abertos no WhatsApp. Evite incluir documentos ou dados bancários. <a href="/privacidade/">Privacidade</a></p></form></section>''')
 
 simple('privacidade','Privacidade','Como seus dados são usados neste site.',f'''
 <section class="wrap section policy"><h2>Dados no seu dispositivo</h2><p>Os favoritos e os últimos veículos consultados ficam neste navegador. Você pode remover os favoritos pelo coração, limpar o histórico na página inicial ou apagar os dados do site no navegador. A abertura usa o armazenamento da sessão.</p>
 <h2>Contato e negociação</h2><p>Os formulários preparam uma mensagem e abrem o WhatsApp com os dados preenchidos. O WhatsApp recebe esses dados ao abrir o link. A loja recebe a mensagem quando você confirma o envio. Informe apenas o necessário para atendimento, avaliação ou aviso de disponibilidade. Não inclua senhas ou documentos bancários.</p>
-<h2>Serviços externos</h2><p>A ficha de crédito é carregada do site da RC Car e processada pela IntegraCarros. Esta página não lê os dados da ficha. Ao carregar um mapa ou vídeo, o Google ou o YouTube podem receber dados de navegação, como seu IP, e usar cookies. A hospedagem também pode registrar acessos para segurança. Consulte as políticas desses serviços ao utilizá-los.</p>
+<h2>Serviços externos</h2><p>A ficha de crédito só é carregada quando você solicita. Ela vem do site da RC Car e processada pela IntegraCarros. Esta página não lê os dados da ficha. Ao escolher carregar um mapa ou vídeo, o Google ou o YouTube podem receber dados de navegação, como seu IP, e usar cookies. A hospedagem também pode registrar acessos para segurança. Consulte as políticas desses serviços ao utilizá-los.</p>
 <h2>Suas escolhas</h2><p>Para consultar, corrigir ou pedir exclusão de informações compartilhadas, ou cancelar um aviso de estoque, fale com a RC Car Rio Claro Veículos Ltda., CNPJ 47.843.659/0001-73.</p>{button('Falar com a loja',wa,'primary','chat',True)}</section>''')
 
 # A canonical page per listing. Keep previous links working on static hosts.
@@ -367,7 +383,7 @@ for route,c in routes.items():
   schema={'@context':'https://schema.org','@type':'Car','name':name(c)+' '+str(c['year']),'model':c['model'],'brand':c['brand'],'vehicleModelDate':str(c['year']),'color':c['color'],'sku':c['id'],'url':url,'mileageFromOdometer':{'@type':'QuantitativeValue','unitCode':'KMT','value':c['km']}}
   if c['id'] not in preparation:schema['image']=base+photo
   if c['price']:schema['offers']={'@type':'Offer','price':c['price'],'priceCurrency':'BRL','url':url}
-  source.write_text(f'<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>{name(c)}</title><link rel="canonical" href="{url}"><meta http-equiv="refresh" content="0;url=../{c["slug"]}/"><a href="../{c["slug"]}/">Ver {name(c)}</a></html>')
+  source.write_text(f'<!doctype html><html lang="pt-BR"><meta charset="utf-8">{security}<title>{name(c)}</title><link rel="canonical" href="{url}"><meta http-equiv="refresh" content="0;url=../{c["slug"]}/"><a href="../{c["slug"]}/">Ver {name(c)}</a></html>')
  for car in stock:html=html.replace('/veiculo/'+car['id']+'/', '/veiculo/'+car['slug']+'/')
  title=re.search('<title>(.*?)</title>',html)[1]
  desc=re.search('name="description" content="(.*?)"',html)[1]

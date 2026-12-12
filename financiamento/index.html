@@ -1,9 +1,12 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
- <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' 'sha256-eAxW92GELXvhZxALmwAs4PNjNPx+1fTTi7HDSx0+7CE='; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com https://www.google.com https://www.rccar.com.br; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
  <meta name="description" content="Estime o valor das parcelas e converse com a RC Car."><meta name="theme-color" content="#181b20">
  <title>Financiamento | RC Car Rio Claro</title>
+ <link rel="preload" href="../assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
  <link rel="stylesheet" href="../assets/style.css">
  <script defer src="../assets/stock.js"></script><script defer src="../assets/site.js"></script><script defer src="../assets/tools.js"></script><script defer src="../assets/campaigns.js"></script><link rel="stylesheet" href="../assets/upgrade.css"><script defer src="../assets/upgrade.js"></script>
@@ -24,10 +27,10 @@
  </div></header>
  <main id="conteudo"><section class="page-head"><div class="wrap"><div class="trail"><a href="../">Início</a><span aria-hidden="true">/</span><span>Financiamento</span></div><h1>Financiamento</h1><p>Estime o valor das parcelas e converse com a RC Car.</p></div></section>
  <section class="wrap section split">
- <div class="info"><h2>Planeje sua compra</h2><p>Informe o preço do carro, a entrada, o prazo e uma taxa mensal para calcular uma parcela estimada.</p>
+ <div class="info finance-info"><h2>Planeje sua compra</h2><p>Ajuste a entrada e o prazo para comparar as parcelas antes de solicitar uma análise de crédito.</p>
  <div class="info-block"><h3>Ficha de financiamento</h3><p>Solicite a análise de crédito pelo formulário da RC Car.</p><a class="button outline" href="#ficha">Preencher ficha <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div><img class="finance-preview" src="../assets/negocie.webp" width="1200" height="800" alt="" loading="lazy"></div>
- <form class="panel form" id="finance-form"><h2>Simular parcelas</h2><p id="selected-car" hidden></p>
- <label>Valor do veículo (R$)<input type="number" name="valor" min="1" step="0.01" inputmode="decimal" required></label>
+ <form class="panel form" id="finance-form" method="dialog"><h2>Simular parcelas</h2><p id="selected-car" hidden></p>
+ <label>Valor do veículo (R$)<input type="number" name="valor" min="1" max="999999999" step="0.01" inputmode="decimal" required></label>
  <label>Entrada (R$)<input type="number" name="entrada" min="0" step="0.01" inputmode="decimal" value="0" required></label>
  <div class="preset-row" aria-label="Percentuais de entrada"><button type="button" data-down="0.20">20% de entrada</button><button type="button" data-down="0.30">30% de entrada</button><button type="button" data-down="0.50">50% de entrada</button></div>
  <div class="form-row"><label>Prazo<select name="prazo"><option value="6">6 meses</option><option value="12">12 meses</option><option value="18">18 meses</option><option value="24">24 meses</option><option value="36">36 meses</option><option value="48" selected>48 meses</option><option value="60">60 meses</option></select></label><label>Taxa mensal (%)<input type="number" name="taxa" min="0" max="100" step="0.01" value="2.00" inputmode="decimal" required></label></div>
@@ -36,16 +39,18 @@
  <div id="finance-result" class="finance-result" hidden><p><strong id="payment" aria-live="polite"></strong></p><p id="financed"></p><p id="finance-total"></p><a class="button outline" aria-label="Conversar sobre a simulação" href="https://wa.me/551935973002" target="_blank" rel="noopener noreferrer">Conversar sobre a simulação<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21.1l1.35-4.8a9.1 9.1 0 1 1 3.46 3.35Z"/><path fill="currentColor" stroke="none" d="M8.5 7c-.5 0-1.55 1.2-1.55 2.45 0 2.55 4.1 7.2 7.55 7.2 1.4 0 2.57-.92 2.57-2.12 0-.47-2.49-1.6-2.8-1.6-.32 0-.87 1.34-1.37 1.22-1.38-.41-2.96-2.02-3.3-2.94-.15-.38.98-1 .98-1.45 0-.24-.85-2.41-1.1-2.62C9.3 7 8.88 7 8.5 7"/></svg></a></div>
  </form></section>
  <section class="wrap credit-sheet" id="ficha">
- <div class="section-heading"><div><h2>Ficha de financiamento</h2><p>Preencha seus dados pessoais, profissionais e referências no formulário oficial abaixo. O envio é feito diretamente à RC Car.</p></div>
- <a class="button outline" aria-label="Abrir em outra aba" href="https://www.rccar.com.br/financiamento#frm-financiamento" target="_blank" rel="noopener noreferrer">Abrir em outra aba<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg></a></div>
- <iframe loading="lazy" title="Ficha oficial de financiamento da RC Car" src="https://www.rccar.com.br/financiamento#frm-financiamento" referrerpolicy="no-referrer"></iframe>
+ <div class="section-heading"><div><h2>Ficha de financiamento</h2><p>A análise de crédito é feita no formulário oficial da RC Car. Confira o endereço www.rccar.com.br antes de informar seus dados.</p></div>
+ <a class="button outline" aria-label="Abrir ficha oficial" href="https://www.rccar.com.br/financiamento#frm-financiamento" target="_blank" rel="noopener noreferrer">Abrir ficha oficial<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M8 6h10v10"/></svg></a></div>
+ <button class="button outline" type="button" data-embed data-credit>Carregar ficha nesta página</button>
+ <template><iframe title="Ficha oficial de financiamento da RC Car" src="https://www.rccar.com.br/financiamento#frm-financiamento" referrerpolicy="no-referrer"></iframe></template>
  </section></main>
  <aside class="compare-bar" aria-label="Seleção para comparação" hidden data-compare-bar><span data-compare-count></span><button class="button primary" type="button" data-open-list="compare">Comparar</button><button type="button" class="icon-button" aria-label="Limpar comparação" data-clear-compare><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button></aside>
  <dialog class="selection-dialog" aria-labelledby="selection-title"><div class="selection-head"><h2 id="selection-title"></h2><form method="dialog"><button class="icon-button" aria-label="Fechar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form></div><div class="selection-content"></div></dialog>
  <p class="visually-hidden" id="selection-status" role="status"></p>
  <footer class="footer"><div class="wrap">
  <div class="footer-grid">
- <div><a href="../" class="logo" aria-label="RC Car, início"><img src="../assets/logo.svg" width="1984" height="793" alt="RC Car"></a><p>Multimarcas em Rio Claro, SP.</p></div>
+ <div><a href="../" class="logo" aria-label="RC Car, início"><img src="../assets/logo.svg" width="1984" height="793" alt="RC Car"></a><p>Multimarcas em Rio Claro, SP.</p>
+ <div class="social-links"><a href="https://www.instagram.com/rccar.rioclaro/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.facebook.com/rccar.rioclaro" target="_blank" rel="noopener noreferrer">Facebook</a></div></div>
  <div><strong>Explore</strong><nav aria-label="Links do rodapé"><a href="../">Início</a><a href="../estoque/">Estoque</a><a href="../a-empresa/">A empresa</a><a href="../financiamento/">Financiamento</a><a href="../localizacao/">Localização</a><a href="../contato/">Contato</a><a href="../#aplicativo">Aplicativo</a><a href="../#troca">Venda ou troque</a><a href="../privacidade/">Privacidade</a></nav></div>
  <div><strong>Visite a loja</strong><a href="../localizacao/">Avenida Perimetral, 167<br>Vila Elizabeth, Rio Claro – SP</a><a href="tel:+551935973002">(19) 3597-3002</a></div>
  </div>

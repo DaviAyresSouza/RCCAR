@@ -34,11 +34,11 @@ def campaign_hero(button, icon, whatsapp):
         <div class="hero-photo"></div><div class="wrap hero-inner"><div class="hero-copy">
         <span class="campaign-label">{eyebrow}</span><h2>{title}</h2><p>{body}</p><div class="hero-actions">{actions}</div>
         </div></div></div>''')
-        markers.append(f'<span class="campaign-marker{" is-current" if active else ""}"></span>')
+        markers.append(f'<button type="button" class="campaign-marker" aria-label="Mostrar banner {i+1}, {eyebrow}" aria-pressed="{str(active).lower()}"></button>')
     return f'''<section class="hero campaign-hero" aria-label="Vitrine e ofertas" aria-describedby="campaign-instructions" tabindex="0" data-campaign>
       <h1 class="visually-hidden">RC Car Seminovos</h1><p class="visually-hidden" id="campaign-instructions">Arraste ou use as setas do teclado para trocar o banner.</p>
       {''.join(panels)}
-      <div class="campaign-markers" aria-hidden="true">{''.join(markers)}</div>
+      <div class="campaign-markers">{''.join(markers)}<button type="button" class="rotation" aria-label="Pausar banners"></button></div>
     </section>'''
 
 def brand_section(available):
@@ -49,5 +49,5 @@ def lifestyle_section(icon):
     items = ''.join(f'''<a class="lifestyle-card" data-site-reveal href="/estoque?perfil={key}">
     <img src="/assets/campanhas/{key}.webp" width="720" height="720" alt="" loading="lazy">
     <div><h3>{title}</h3><p>{description}</p></div>{icon('external')}</a>''' for key,(title,description) in styles.items())
-    return f'''<section class="lifestyle-section" id="estilos"><div class="wrap section">
+    return f'''<section class="lifestyle-section" id="estilos" hidden><div class="wrap section">
     <div class="section-heading"><h2>Carros para o seu estilo</h2></div><div class="lifestyle-grid">{items}</div></div></section>'''

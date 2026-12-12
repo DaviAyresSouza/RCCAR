@@ -8,6 +8,8 @@ if (campaign) {
   const playableSlides = slides.map((_, i) => i).filter(i => i || Date.now() < endOfOffer)
   let active = playableSlides[0]
   let isInView = true
+  const rotation = campaign.querySelector('.rotation')
+  let paused = false
   let timer
   let gesture = null
   let suppressClick = false
@@ -17,7 +19,7 @@ if (campaign) {
   function restartRotation() {
     clearTimeout(timer)
     const activeLinkFocused = slides[active].contains(document.activeElement)
-    if (playableSlides.length < 2 || prefersReducedMotion.matches || !isInView || document.hidden || gesture || activeLinkFocused || document.documentElement.classList.contains('intro-playing')) return
+    if (paused || playableSlides.length < 2 || prefersReducedMotion.matches || !isInView || document.hidden || gesture || activeLinkFocused || document.documentElement.classList.contains('intro-playing')) return
     timer = setTimeout(() => show(neighbor(1)), 5000)
   }
 
@@ -30,13 +32,26 @@ if (campaign) {
     active = index
     slides.forEach((slide, i) => {
       const visible = i === active
+      if (visible) slide.classList.add('loaded')
       slide.classList.toggle('is-active', visible)
       slide.inert = !visible
       slide.setAttribute('aria-hidden', String(!visible))
-      markers[i].classList.toggle('is-current', visible)
+      markers[i].setAttribute('aria-pressed', String(visible))
     })
     restartRotation()
   }
+
+  function pauseRotation(value) {
+    paused = value
+    rotation.setAttribute('aria-label', paused ? 'Retomar banners' : 'Pausar banners')
+    rotation.classList.toggle('paused', paused)
+    restartRotation()
+  }
+  rotation.addEventListener('click', () => pauseRotation(!paused))
+  markers.forEach((marker, i) => marker.addEventListener('click', () => {
+    show(i)
+    pauseRotation(true)
+  }))
 
   function clearDrag() {
     campaign.classList.remove('is-dragging')
@@ -48,7 +63,7 @@ if (campaign) {
   }
 
   campaign.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0 || gesture) return
+    if (event.target.closest('button') || !event.isPrimary || event.button !== 0 || gesture) return
     suppressClick = false
     gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, capture: false }
     restartRotation()
@@ -107,35 +122,6 @@ if (campaign) {
   }).observe(campaign)
   show(active)
 }
-
-const transitionFlag = 'rccar-nav-arrival'
-const pageRoot = document.documentElement
-try {
-  if (sessionStorage.getItem(transitionFlag) === location.pathname && !prefersReducedMotion.matches) {
-    pageRoot.classList.add('has-navigated')
-    setTimeout(() => pageRoot.classList.remove('has-navigated'), 340)
-  }
-  sessionStorage.removeItem(transitionFlag)
-} catch {
-  // The browser may disable session storage.
-}
-window.addEventListener('pageshow', () => pageRoot.classList.remove('is-navigating'))
-document.querySelector('#site-nav').addEventListener('click', event => {
-  const link = event.target.closest('a')
-  if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey
-      || event.ctrlKey || event.shiftKey || event.altKey || prefersReducedMotion.matches) return
-  const next = new URL(link.href)
-  if (next.origin !== location.origin || next.pathname === location.pathname) return
-  event.preventDefault()
-  if (pageRoot.classList.contains('is-navigating')) return
-  try {
-    sessionStorage.setItem(transitionFlag, next.pathname)
-  } catch {
-    // Navigation is available with storage disabled.
-  }
-  pageRoot.classList.add('is-navigating')
-  setTimeout(() => { location.href = next.href }, 145)
-})
 
 if (!prefersReducedMotion.matches && 'IntersectionObserver' in window) {
   const effects = document.querySelectorAll('[data-site-reveal], [data-site-scan]')
