@@ -108,16 +108,6 @@ if (campaign) {
   show(active)
 }
 
-const voices = document.querySelector('[data-voices]')
-if (voices) {
-  const toggle = voices.querySelector('[data-voices-toggle]')
-  toggle.addEventListener('click', () => {
-    const paused = voices.classList.toggle('voices-paused')
-    toggle.lastChild.textContent = paused ? ' Reproduzir animação' : ' Pausar animação'
-    toggle.querySelector('path').setAttribute('d', paused ? 'm8 5 12 7-12 7z' : 'M9 5v14m6-14v14')
-  })
-}
-
 const transitionFlag = 'rccar-nav-arrival'
 const pageRoot = document.documentElement
 try {

@@ -48,3 +48,11 @@ Rode `python3 _src/build.py` a partir do repositório para gerar páginas e site
 Ajuste os dados em assets/stock.js, as mídias e _src/details-local.json juntos. Atualize categorias, modelos, preparação e destaques em _src antes de regenerar. Ao retirar um veículo, trate também sua URL amigável anterior. Só identifique uma venda após confirmação da loja.
 
 A fila local window.dataLayer prepara rc_interacao sem nomes ou campos do formulário. Não há envio para plataformas de publicidade ou analytics. Antes de ativar, configure o consentimento, defina os IDs de destino e revise a política de privacidade. O código atual usa embeds de YouTube e Google Maps.
+
+## Aplicativo, avaliações e ficha de crédito
+
+A tela real do aplicativo em assets/app/screen.webp é a face do aparelho 3D. A rotação responde ao toque, ao mouse e às setas. O aparelho e as duas faixas de comentários respeitam a configuração de movimento reduzido.
+
+O destaque do HR-V usa o preço de assets/stock.js. Revise ano, versão, km e preço antes de renovar a campanha. A ficha de financiamento é incorporada do domínio www.rccar.com.br. Antes de migrar para esse domínio, solicite uma URL independente para a ficha à IntegraCarros e atualize o formulário e os links. O site não recebe nem armazena os dados dessa ficha.
+
+A fonte Barlow Condensed é distribuída sob a licença em assets/barlow-license.txt.
