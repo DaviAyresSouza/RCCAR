@@ -131,34 +131,6 @@ html{scroll-padding-top:90px}
 @media(max-width:700px){.studio{min-height:424px}.device{width:155px;height:328px}.app-card{background:radial-gradient(ellipse at 55% 72%,#215798,#081323 63%)}}
 #site-nav .menu-consult{display:none}
 @media(max-width:540px){#site-nav .menu-consult{display:flex;gap:10px}}
-/* Separate square and panoramic campaign artwork, with live actions. */
-.hero.campaign-hero{--ad-width:min(100vw,1740px);--art:calc(var(--ad-width)/3);--tray:86px;height:calc(var(--art) + var(--tray) + 54px);background:#071326}
-.campaign-slide.artwork::after{content:none}
-.artwork picture,.artwork picture img{display:block;width:var(--ad-width);height:var(--art);margin:auto}
-.artwork picture img{object-fit:contain}
-.ad-details{display:flex;align-items:center;justify-content:space-between;height:var(--tray);gap:8px}
-.ad-details strong,.ad-details span{display:block}
-.ad-details strong{font-size:1.15rem}
-.ad-details span{font-size:.88rem;color:#c6d6f1}
-.ad-details .button{min-height:46px}
-.campaign-hero .campaign-markers{bottom:calc(54px + var(--tray)/2)}
-@media(max-width:1020px){
- .campaign-hero .campaign-markers{bottom:58px}
- .ad-details .button{padding-inline:12px;font-size:.83rem}
-}
-@media(max-width:680px){
- .hero.campaign-hero{--art:100vw;--tray:80px;height:calc(var(--art) + 138px)}
- .campaign-hero .campaign-markers{bottom:50px}
- .ad-details strong{font-size:.95rem}
- .ad-details span{font-size:.72rem;line-height:1.35;margin-top:3px}
- .ad-details .button{min-height:44px;padding-inline:11px;font-size:.77rem;gap:5px;white-space:nowrap}
- .ad-details .button svg{width:16px}
- .original .ad-details>div:first-child strong{display:none}
- .original .ad-details{flex-direction:column;justify-content:center}
- .original .hero-actions{flex-wrap:nowrap}
- .original .ad-details span{margin:0}
-}
-@media(max-width:365px){.ad-details .button svg{display:none}}
 .app-card{background:#061127 url(campanhas/v4-studio.webp) center /100% 100% no-repeat;grid-template-columns:46% 54%}
 .studio{min-height:clamp(435px,41vw,575px)}
 .studio:before,.studio:after{display:none}

@@ -175,7 +175,7 @@ category_tiles = ''.join(f'''<a href="/estoque?tipo={kind}" class="profile-card"
 def budget_links():
  return ''.join(f'<a href="/estoque?preco={value}">{label}{icon("external")}</a>' for value,label in [(65000,"Até R$ 65 mil"),(80000,"Até R$ 80 mil"),(100000,"Até R$ 100 mil"),(130000,"Até R$ 130 mil")])
 page('', 'Seminovos e multimarcas'  ,f'''
- {campaign_hero(button,icon,wa, stock)}
+ {campaign_hero(button,icon,wa)}
  <div class="wrap home-search"><form class="search-panel" action="/estoque" method="get">
  {select('Marca','marca',brand_options,'Todas')}
  <label>Busca livre<input name="q" placeholder="SUV até 90 mil"></label>

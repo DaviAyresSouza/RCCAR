@@ -53,12 +53,12 @@ A fila local window.dataLayer prepara rc_interacao sem nomes ou campos do formul
 
 A tela real do aplicativo em assets/app/screen.webp é a face do aparelho 3D. A rotação responde ao toque, ao mouse e às setas. O aparelho e as duas faixas de comentários respeitam a configuração de movimento reduzido.
 
-O destaque do HR-V usa o preço de assets/stock.js. Revise ano, versão, km e preço antes de renovar a campanha. A ficha de financiamento é incorporada do domínio www.rccar.com.br. Antes de migrar para esse domínio, solicite uma URL independente para a ficha à IntegraCarros e atualize o formulário e os links. O site não recebe nem armazena os dados dessa ficha.
+A ficha de financiamento é incorporada do domínio www.rccar.com.br. Antes de migrar para esse domínio, solicite uma URL independente para a ficha à IntegraCarros e atualize o formulário e os links. O site não recebe nem armazena os dados dessa ficha.
 
 A fonte Barlow Condensed é distribuída sob a licença em assets/barlow-license.txt.
 
 ## Campanhas e celular WebGL
 
-As artes geradas para desktop e mobile ficam em assets/campanhas/v4-*. O banner com preço só é exibido enquanto o HR-V 7687728 mantiver os dados da campanha no catálogo local. A confirmação de disponibilidade continua com a loja.
+Os banners usam assets/hero.webp e as imagens condicoes.webp e ano-novo.webp de assets/campanhas/.
 
 O celular usa Three.js r160 (licença em assets/three-license.txt), carregado quando a seção se aproxima da tela. A captura do aplicativo é uma textura local. Se WebGL estiver indisponível, a versão CSS permite girar o aparelho.

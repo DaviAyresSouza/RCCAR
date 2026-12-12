@@ -14,24 +14,26 @@ styles = {
     'compactos': ('Compactos 1.0','Modelos práticos para a rotina na cidade.'),
 }
 
-def campaign_hero(button, icon, whatsapp, stock):
+def campaign_hero(button, icon, whatsapp):
     offer = whatsapp + '?text=' + quote('Olá! Quero saber quais carros participam da oferta de fim de ano com tanque cheio e transferência grátis.')
-    car=next((c for c in stock if c['id']=='7687728'),None)
-    slides = [
-        ('condicoes','Tanque cheio + transferência grátis','Até 31/12/2026','Consulte os veículos participantes.',button('Consultar oferta',offer,'primary','chat',True)),
-        ('ano-novo','2027 de carro novo','Ofertas de Ano Novo','Comece o ano de carro novo.',button('Ver ofertas','/estoque?ordem=menor')),
-    ]
-    # The price is printed on the creative. Remove the ad if the listing changes.
-    if car and (car['price'],car['year'],car['km'])==(136990,2024,67369):
-        slides.insert(1,('original','Honda HR-V EX CVT 2024 por R$ 136.990','Seu próximo carro','67.369 km · Imagem ilustrativa',button('Ver veículo','/veiculo/'+car['id'])+button('Simular parcelas','/financiamento?veiculo='+car['id'],'hero-secondary','finance')))
+    slides = (
+        ('condicoes', 'Só até 31/12/2026',
+         '<span>Tanque cheio.</span><span>Transferência grátis.</span>', 'Consulte os veículos participantes.',
+         button('Consultar oferta',offer,'primary','chat',True)),
+        ('original', 'Seminovos multimarcas', 'Seu próximo<br>carro.',
+         'Encontre o modelo certo para você.',
+         button('Ver estoque','/estoque')+button('Simular parcelas','/financiamento','hero-secondary','finance')),
+        ('ano-novo', 'Ofertas de Ano Novo', '<span>2027</span> de carro novo.',
+         'Comece o ano na direção certa.', button('Ver ofertas','/estoque?ordem=menor')),
+    )
     panels = []
     markers = []
-    for i, (key, title, label, body, actions) in enumerate(slides):
+    for i, (key, eyebrow, title, body, actions) in enumerate(slides):
         active = i == 0
-        panels.append(f'''<div class="campaign-slide artwork {key}{' is-active' if active else ''}" data-slide="{key}" aria-hidden="{str(not active).lower()}"{'' if active else ' inert'}>
-        <picture><source media="(max-width:680px)" srcset="./assets/campanhas/v4-{key}-m.webp">
-        <img src="/assets/campanhas/v4-{key}.webp" fetchpriority="{'high' if active else 'low'}" alt="{title}" draggable="false"></picture>
-        <div class="wrap ad-details"><div><strong>{label}</strong><span>{body}</span></div><div class="hero-actions">{actions}</div></div></div>''')
+        panels.append(f'''<div class="campaign-slide {key}{' is-active' if active else ''}" data-slide="{key}" aria-hidden="{str(not active).lower()}"{'' if active else ' inert'}>
+        <div class="hero-photo"></div><div class="wrap hero-inner"><div class="hero-copy">
+        <span class="campaign-label">{eyebrow}</span><h2>{title}</h2><p>{body}</p><div class="hero-actions">{actions}</div>
+        </div></div></div>''')
         markers.append(f'<span class="campaign-marker{" is-current" if active else ""}"></span>')
     return f'''<section class="hero campaign-hero" aria-label="Vitrine e ofertas" aria-describedby="campaign-instructions" tabindex="0" data-campaign>
       <h1 class="visually-hidden">RC Car Seminovos</h1><p class="visually-hidden" id="campaign-instructions">Arraste ou use as setas do teclado para trocar o banner.</p>
