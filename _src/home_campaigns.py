@@ -17,29 +17,21 @@ styles = {
 def campaign_hero(button, icon, whatsapp, stock):
     offer = whatsapp + '?text=' + quote('Olá! Quero saber quais carros participam da oferta de fim de ano com tanque cheio e transferência grátis.')
     car=next((c for c in stock if c['id']=='7687728'),None)
-    feature = ('original','Seminovos multimarcas','Seu próximo<br><em>carro.</em>','Encontre o modelo certo para você.',button('Ver estoque','/estoque'))
-    if car:
-        price=f"{car['price']:,}".replace(',','.')
-        feature=('original','Seu próximo carro',f'Honda <em>HR-V</em>','EX 1.5 CVT · 2024 · 67.369 km',button('Ver veículo','/veiculo/'+car['id'])+button('Simular parcelas','/financiamento?veiculo='+car['id'],'hero-secondary','finance'))
-    slides = (
-        ('condicoes', 'Só até 31/12/2026',
-         '<span>Tanque cheio</span><span><i>+</i> Transferência</span><em>grátis</em>', 'Consulte os veículos participantes.',
-         button('Consultar oferta',offer,'primary','chat',True)),
-        feature,
-        ('ano-novo', 'Ofertas de Ano Novo', '<span>2027</span> de carro novo.',
-         '', button('Ver ofertas','/estoque?ordem=menor')),
-    )
+    slides = [
+        ('condicoes','Tanque cheio + transferência grátis','Até 31/12/2026','Consulte os veículos participantes.',button('Consultar oferta',offer,'primary','chat',True)),
+        ('ano-novo','2027 de carro novo','Ofertas de Ano Novo','Comece o ano de carro novo.',button('Ver ofertas','/estoque?ordem=menor')),
+    ]
+    # The price is printed on the creative. Remove the ad if the listing changes.
+    if car and (car['price'],car['year'],car['km'])==(136990,2024,67369):
+        slides.insert(1,('original','Honda HR-V EX CVT 2024 por R$ 136.990','Seu próximo carro','67.369 km · Imagem ilustrativa',button('Ver veículo','/veiculo/'+car['id'])+button('Simular parcelas','/financiamento?veiculo='+car['id'],'hero-secondary','finance')))
     panels = []
     markers = []
-    for i, (key, eyebrow, title, body, actions) in enumerate(slides):
+    for i, (key, title, label, body, actions) in enumerate(slides):
         active = i == 0
-        art=''
-        if key=='original' and car:
-            art=f'<div class="special"><img src="/assets/capas/{car["id"]}.webp" alt="" draggable="false"><strong><small>R$</small> {price}</strong></div>'
-        panels.append(f'''<div class="campaign-slide {key}{' is-active' if active else ''}" data-slide="{key}" aria-hidden="{str(not active).lower()}"{'' if active else ' inert'}>
-        <div class="hero-photo"></div><div class="wrap hero-inner">{art}<div class="hero-copy">
-        <span class="campaign-label">{eyebrow}</span><h2>{title}</h2><p>{body}</p><div class="hero-actions">{actions}</div>
-        </div></div></div>''')
+        panels.append(f'''<div class="campaign-slide artwork {key}{' is-active' if active else ''}" data-slide="{key}" aria-hidden="{str(not active).lower()}"{'' if active else ' inert'}>
+        <picture><source media="(max-width:680px)" srcset="./assets/campanhas/v4-{key}-m.webp">
+        <img src="/assets/campanhas/v4-{key}.webp" fetchpriority="{'high' if active else 'low'}" alt="{title}" draggable="false"></picture>
+        <div class="wrap ad-details"><div><strong>{label}</strong><span>{body}</span></div><div class="hero-actions">{actions}</div></div></div>''')
         markers.append(f'<span class="campaign-marker{" is-current" if active else ""}"></span>')
     return f'''<section class="hero campaign-hero" aria-label="Vitrine e ofertas" aria-describedby="campaign-instructions" tabindex="0" data-campaign>
       <h1 class="visually-hidden">RC Car Seminovos</h1><p class="visually-hidden" id="campaign-instructions">Arraste ou use as setas do teclado para trocar o banner.</p>

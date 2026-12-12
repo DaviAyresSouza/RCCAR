@@ -5,7 +5,7 @@ if (campaign) {
   const slides = [...campaign.querySelectorAll('[data-slide]')]
   const markers = [...campaign.querySelectorAll('.campaign-marker')]
   const endOfOffer = Date.parse('2027-01-01T00:00:00-03:00')
-  const playableSlides = Date.now() >= endOfOffer ? [1, 2] : [0, 1, 2]
+  const playableSlides = slides.map((_, i) => i).filter(i => i || Date.now() < endOfOffer)
   let active = playableSlides[0]
   let isInView = true
   let timer
@@ -17,7 +17,7 @@ if (campaign) {
   function restartRotation() {
     clearTimeout(timer)
     const activeLinkFocused = slides[active].contains(document.activeElement)
-    if (prefersReducedMotion.matches || !isInView || document.hidden || gesture || activeLinkFocused || document.documentElement.classList.contains('intro-playing')) return
+    if (playableSlides.length < 2 || prefersReducedMotion.matches || !isInView || document.hidden || gesture || activeLinkFocused || document.documentElement.classList.contains('intro-playing')) return
     timer = setTimeout(() => show(neighbor(1)), 5000)
   }
 

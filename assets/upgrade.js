@@ -116,14 +116,23 @@
     edge.style.transform = 'translateZ('+z+'px)'
     device.append(edge)
   }
-  let angle=-17, active=false, last=0, drag, resume=0, raf
+  let display
+  const loadPhone = new IntersectionObserver(([entry])=>{
+    if(!entry.isIntersecting)return
+    loadPhone.disconnect()
+    import('./phone.mjs').then(m=>m.phone(orbit)).then(fn=>{display=fn;paint()})
+      .catch(()=>{ /* The layered CSS version remains interactive without WebGL. */ })
+  },{rootMargin:'480px'})
+  loadPhone.observe(orbit)
+  let angle=-24, active=false, last=0, drag, resume=0, raf
   function paint(){
-    device.style.transform='rotateX(-5deg) rotateY('+angle+'deg)'
+    if(display) display(angle)
+    else device.style.transform='rotateX(-5deg) rotateY('+angle+'deg)'
     orbit.setAttribute('aria-valuenow', ((Math.round(angle)%360)+360)%360)
   }
   function tick(now){
     if(!drag && now>resume) {
-      const speed = 12 - 7*Math.cos(angle*Math.PI/180)
+      const speed = 18 - 14*Math.cos(angle*Math.PI/180)
       angle += Math.min(50,now-last)*speed/1000
       paint()
     }
