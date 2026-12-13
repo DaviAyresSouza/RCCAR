@@ -61,7 +61,9 @@ A fonte Barlow Condensed é distribuída sob a licença em assets/barlow-license
 
 Os banners usam assets/hero.webp e as imagens condicoes.webp e ano-novo.webp de assets/campanhas/.
 
-O celular usa Three.js r160 (licença em assets/three-license.txt), carregado quando a seção se aproxima da tela. A captura do aplicativo é uma textura local. Se WebGL estiver indisponível, a versão CSS permite girar o aparelho.
+O celular usa Three.js r160 (licença em assets/three-license.txt), carregado quando a seção se aproxima da tela. A captura do aplicativo é uma textura local. O modelo do iPhone 18 Pro Max, as luzes e o gradiente líquido estão em `assets/phone.mjs`. O giro automático leva oito segundos por volta. Para testar, arraste o celular em várias direções, use as setas e pressione Home para voltar à frente. Com a preferência de movimento reduzido, o giro é manual. Se WebGL estiver indisponível, a versão CSS permite girar o aparelho.
+
+No desktop, mantenha o cursor sobre cada selo de download para conferir o brilho em loop. Depois de alterar os estilos ou o modelo, execute `python _src/build.py` para atualizar as versões dos arquivos no HTML.
 
 ## Revisão de dezembro de 2026
 

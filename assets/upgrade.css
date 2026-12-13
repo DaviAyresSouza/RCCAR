@@ -112,46 +112,8 @@ html{scroll-padding-top:90px}
 .voice-card>a{position:absolute;bottom:13px;right:20px;font-size:.75rem}
 .voice-card p{font-size:.88rem}
 @keyframes flow-feedback{to{transform:translateX(var(--travel))}}
-.app-card{background:radial-gradient(ellipse at 76% 54%,#215798 0%,#112847 28%,#081323 68%)}
-.studio{position:relative;display:grid;place-items:center;isolation:isolate;min-height:512px}
-.studio:before,.studio:after{content:"";position:absolute;width:86%;aspect-ratio:1;border:1px solid #8bbfff55;transform:rotate(-32deg) scaleY(.48);border-radius:50%;box-shadow:inset 0 1px 12px #228aff55;z-index:-1}
-.studio:after{width:100%;border-color:#91ccff30}
-.studio small{position:absolute;bottom:15px;color:#d5e8ff;font-size:.78rem}
-.orbit{display:grid;place-items:center;width:100%;height:100%;perspective:1000px;cursor:grab;touch-action:pan-y pinch-zoom;user-select:none}
-.orbit:active{cursor:grabbing}
-.device{width:192px;height:404px;position:relative;transform-style:preserve-3d;pointer-events:none}
-.device>i,.device>div{position:absolute;inset:0;border-radius:32px;background:linear-gradient(135deg,#687c94,#eff7ff 15%,#405474 26%,#141f33 46%,#9cb3cc 68%,#142842 94%)}
-.device>div{backface-visibility:hidden;border:2px solid #a7bad0}
-.device .face{transform:translateZ(9px);padding:6px;background:#05070a}
-.face img{width:100%;height:100%;border-radius:24px}
-.face:after{content:"";position:absolute;top:12px;left:39%;width:22%;height:10px;background:black;border-radius:8px}
-.device .back{transform:rotateY(180deg) translateZ(9px);display:grid;place-items:center;background:linear-gradient(125deg,#243752,#576f8e 35%,#142440 95%)}
-.back img{width:54%}
-.camera{position:absolute;top:13px;left:12px;width:83px;height:82px;border-radius:22px;box-shadow:0 3px 6px #010818,inset 1px 1px 2px #e0f0ff;background:#364a65}
-.camera i{position:absolute;top:7px;left:6px;width:33px;height:33px;border:3px solid #7491ae;box-shadow:0 2px 3px #000;background:radial-gradient(circle at 60% 38%,#a1ccff,#122540 12%,#080e1b 40%,black);border-radius:50%}
-.camera i:nth-child(2){top:43px}.camera i:nth-child(3){top:24px;left:43px}
-@media(max-width:700px){.studio{min-height:424px}.device{width:155px;height:328px}.app-card{background:radial-gradient(ellipse at 55% 72%,#215798,#081323 63%)}}
 #site-nav .menu-consult{display:none}
 @media(max-width:850px){#site-nav .menu-consult{display:flex;gap:10px}}
-.app-card{grid-template-columns:46% 54%}
-.app-card.in-view{background:#061127 url(campanhas/v4-studio.webp) center /100% 100% no-repeat}
-.studio{min-height:clamp(435px,41vw,575px)}
-.studio:before,.studio:after{display:none}
-.orbit{position:absolute;top:-1%;height:83%;width:100%;isolation:isolate}
-.orbit:before{content:'';position:absolute;bottom:11%;width:47%;height:6%;border-radius:50%;background:radial-gradient(#000d,transparent 70%);filter:blur(5px);z-index:-1}
-.orbit canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.orbit.webgl .device{display:none}
-.studio small{bottom:5%;font-weight:700;letter-spacing:.02em;text-shadow:0 1px 6px black}
-@media(max-width:760px){
- .app-card{grid-template-columns:1fr;background:#060e21}
- .app-card.in-view{grid-template-columns:1fr;background:#060e21}
- .studio{min-height:clamp(392px,101vw,490px)}
- .in-view .studio{background:linear-gradient(#060e21,transparent 16%),url(campanhas/v4-studio.webp) 88% center / 250% 100% no-repeat}
- .app-copy{padding:26px 22px 0}
- .app-copy h2{max-width:none}
- .orbit{top:0;height:82%}
-}
-
 /* Interactive media stays local until the visitor chooses a provider. */
 .media-cover{position:relative;width:100%;padding:0;border:0;overflow:hidden;border-radius:9px;background:#15243a}
 .media-cover img{width:100%;height:auto;opacity:.78}

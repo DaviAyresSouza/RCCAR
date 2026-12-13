@@ -104,63 +104,129 @@
     reduced.addEventListener('change',fill)
     fill()
   })
+
   const orbit = document.querySelector('.orbit')
   if (!orbit) return
-  const device = orbit.firstElementChild
-  for(let z=-8;z<=8;z++) {
+  const card = orbit.closest('.app-card')
+  const device = orbit.querySelector('.device')
+  for (let z = -8; z <= 8; z++) {
     const edge = document.createElement('i')
-    edge.style.transform = 'translateZ('+z+'px)'
+    edge.style.transform = 'translateZ(' + z + 'px)'
     device.append(edge)
   }
-  let display
-  const loadPhone = new IntersectionObserver(([entry])=>{
-    if(!entry.isIntersecting)return
-    loadPhone.disconnect()
-    orbit.closest('.app-card').classList.add('in-view')
-    if (reduced.matches || navigator.connection?.saveData || !window.WebGLRenderingContext) return
-    import('./phone.mjs').then(m=>m.phone(orbit)).then(fn=>{display=fn;paint()})
-      .catch(()=>{ /* The layered CSS version remains interactive without WebGL. */ })
-  },{rootMargin:'480px'})
-  loadPhone.observe(orbit)
-  let angle=-24, active=false, last=0, drag, resume=0, raf
-  function paint(){
-    if(display) display(angle)
-    else device.style.transform='rotateX(-5deg) rotateY('+angle+'deg)'
-    orbit.setAttribute('aria-valuenow', ((Math.round(angle)%360)+360)%360)
+
+  // Both renderers use the same unit quaternion. Compose gestures in screen space
+  // so a vertical drag still works when the handset is upside down.
+  const mul = ([a,b,c,d],[x,y,z,w]) => [
+    d*x+a*w+b*z-c*y, d*y+b*w+c*x, d*z+c*w+a*y-b*x, d*w-a*x-b*y-c*z
+  ]
+  function turn(x,y,z=0) {
+    const angle = Math.hypot(x,y,z)
+    const s = angle ? Math.sin(angle/2)/angle : 0
+    return [x*s,y*s,z*s,Math.cos(angle/2)]
   }
-  function tick(now){
-    if(!drag && now>resume) {
-      const speed = 18 - 14*Math.cos(angle*Math.PI/180)
-      angle += Math.min(50,now-last)*speed/1000
-      paint()
+  function blend(a,b,t) {
+    const sign = a.reduce((n,x,i)=>n+x*b[i],0) < 0 ? -1 : 1
+    const q = a.map((x,i)=>x*(1-t)+b[i]*t*sign)
+    const length = Math.hypot(...q)
+    return q.map(x=>x/length)
+  }
+  function pose(phase) {
+    const yaw = phase - .68*Math.sin(phase)
+    return mul(turn(-.075+.046*Math.sin(phase),0,-.105+.052*Math.sin(phase)),turn(0,yaw))
+  }
+  let phase = -1, q = pose(phase), time = 0
+  let draw, drag, frame, active = false, frozen = false
+  let last = 0, resume = 0, released, vx = 0, vy = 0
+
+  function paint() {
+    if (draw && card.classList.contains('webgl')) return draw(q,time)
+    const [x,y,z,w] = q
+    device.style.transform = 'rotate3d('+[-x,y,-z]+','+2*Math.acos(Math.max(-1,Math.min(1,w)))+'rad)'
+  }
+  function step(now) {
+    const dt = Math.min(.1,(now-last)/1000)
+    last = now
+    if (!reduced.matches) {
+      time += dt
+      if (!drag && !frozen) {
+        if (now < resume) {
+          q = mul(turn(vx*dt,vy*dt),q)
+          vx *= Math.exp(-7*dt)
+          vy *= Math.exp(-7*dt)
+          released = q
+        } else {
+          phase += dt*2*Math.PI/8
+          const t = Math.min(1,(now-resume)/850)
+          q = released && t < 1 ? blend(released,pose(phase),t*t*(3-2*t)) : pose(phase)
+        }
+      }
     }
-    last=now
-    raf=requestAnimationFrame(tick)
+    paint()
+    if (!reduced.matches) frame = requestAnimationFrame(step)
   }
-  function update(){
-    cancelAnimationFrame(raf)
-    if(active && !reduced.matches && !document.hidden) raf=requestAnimationFrame(tick)
+  function update() {
+    cancelAnimationFrame(frame)
+    const run = active && !document.hidden
+    card.classList.toggle('in-view',run)
+    last = performance.now()
+    if (run) frame = requestAnimationFrame(step)
   }
-  paint()
-  new IntersectionObserver(([e])=>{active=e.isIntersecting;update()}).observe(orbit)
-  reduced.addEventListener('change',update)
+  const preload = new IntersectionObserver(([entry])=>{
+    if (!entry.isIntersecting) return
+    preload.disconnect()
+    if (navigator.connection?.saveData || !window.WebGLRenderingContext) return
+    import('./phone.mjs?v='+orbit.dataset.model)
+      .then(m=>m.phone(card)).then(render=>{draw=render;paint()})
+      .catch(()=>{ /* The CSS handset stays interactive without WebGL. */ })
+  },{rootMargin:'350px'})
+  preload.observe(card)
+  new IntersectionObserver(([entry])=>{active=entry.isIntersecting;update()}).observe(card)
   document.addEventListener('visibilitychange',update)
-  orbit.onpointerdown = e => {
-    if(!e.isPrimary || e.button!==0) return
-    drag={x:e.clientX,angle,id:e.pointerId}
+  reduced.addEventListener('change',update)
+  paint()
+
+  orbit.addEventListener('pointerdown',e=>{
+    if (!e.isPrimary || e.button!==0) return
+    drag = {x:e.clientX,y:e.clientY,id:e.pointerId,stamp:e.timeStamp}
+    vx=vy=0
     orbit.setPointerCapture(e.pointerId)
+  })
+  orbit.addEventListener('pointermove',e=>{
+    if (drag?.id!==e.pointerId) return
+    const factor = Math.PI / Math.min(200,orbit.clientWidth*.72)
+    const dx = (e.clientX-drag.x)*factor, dy = (e.clientY-drag.y)*factor
+    const dt = Math.max(8,e.timeStamp-drag.stamp)/1000
+    q = mul(turn(dy,dx),q)
+    vx = Math.max(-4,Math.min(4,dy/dt))
+    vy = Math.max(-4,Math.min(4,dx/dt))
+    Object.assign(drag,{x:e.clientX,y:e.clientY,stamp:e.timeStamp})
+    if (reduced.matches) paint()
+  })
+  function release(e) {
+    if (drag?.id!==e.pointerId) return
+    if (e.timeStamp-drag.stamp>70) vx=vy=0
+    drag=null
+    frozen=false
+    resume=performance.now()+1950
+    released=q
+    phase=-.85
   }
-  orbit.onpointermove = e => {
-    if(drag?.id!==e.pointerId)return
-    angle=drag.angle+(e.clientX-drag.x)*.92
-    paint()
-  }
-  orbit.onlostpointercapture=()=>{drag=null;resume=performance.now()+1500}
-  orbit.onkeydown=e=>{
-    if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
+  for (const event of ['pointerup','pointercancel','lostpointercapture']) orbit.addEventListener(event,release)
+  orbit.addEventListener('keydown',e=>{
+    const axes={ArrowUp:[-.32,0],ArrowDown:[.32,0],ArrowLeft:[0,-.32],ArrowRight:[0,.32]}
+    if (!Object.hasOwn(axes,e.key) && e.key!=='Home') return
     e.preventDefault()
-    angle=e.key==='Home'?0:e.key==='End'?359:angle+(e.key==='ArrowRight'?15:-15)
-    resume=performance.now()+2500
+    frozen=true
+    q=e.key==='Home' ? turn(0,0) : mul(turn(...axes[e.key]),q)
     paint()
-  }
+  })
+  orbit.addEventListener('blur',()=>{
+    if (!frozen) return
+    frozen=false
+    vx=vy=0
+    released=q
+    phase=-.85
+    resume=performance.now()+600
+  })
 })()

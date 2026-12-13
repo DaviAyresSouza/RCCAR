@@ -116,7 +116,7 @@ security = f'''<meta http-equiv="Content-Security-Policy" content="default-src '
 # Refresh cached header styles and carousel behavior when their contents change.
 asset_versions = {
  file: sha256((site/'assets'/file).read_bytes()).hexdigest()[:12]
- for file in ('style.css', 'upgrade.css', 'campaigns.js')
+ for file in ('style.css', 'upgrade.css', 'campaigns.js', 'upgrade.js', 'phone.mjs')
 }
 
 def page(route,title,content,description,active=None):
@@ -133,7 +133,7 @@ def page(route,title,content,description,active=None):
  <link rel="preload" href="/assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
  <link rel="stylesheet" href="/assets/style.css?v={asset_versions['style.css']}">
- <script defer src="/assets/stock.js"></script><script defer src="/assets/site.js"></script><script defer src="/assets/tools.js"></script><script defer src="/assets/campaigns.js?v={asset_versions['campaigns.js']}"></script><link rel="stylesheet" href="/assets/upgrade.css?v={asset_versions['upgrade.css']}"><script defer src="/assets/upgrade.js"></script>
+ <script defer src="/assets/stock.js"></script><script defer src="/assets/site.js"></script><script defer src="/assets/tools.js"></script><script defer src="/assets/campaigns.js?v={asset_versions['campaigns.js']}"></script><link rel="stylesheet" href="/assets/upgrade.css?v={asset_versions['upgrade.css']}"><script defer src="/assets/upgrade.js?v={asset_versions['upgrade.js']}"></script>
 </head>
 <body>{intro_body if not route else ''}
  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -233,10 +233,10 @@ page('', 'Seminovos e multimarcas'  ,f'''
  <div class="app-downloads">
  <a href="https://apps.apple.com/br/app/rc-car-multimarcas/id6760470386" target="_blank" rel="noopener noreferrer"><img loading="lazy" src="/assets/app/app-store.svg" alt="Baixar na App Store" width="250" height="83"></a>
  <a href="https://play.google.com/store/apps/details?id=com.rccarmultimarcas.android&amp;hl=pt_BR" target="_blank" rel="noopener noreferrer"><img loading="lazy" src="/assets/app/google-play.png" alt="Disponível no Google Play" width="250" height="83"></a></div></div>
- <div class="studio"><div class="orbit" tabindex="0" role="slider" aria-label="Girar celular em 3D" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0">
+ <div class="studio"><div class="orbit" tabindex="0" role="group" data-model="{asset_versions['phone.mjs']}" aria-label="iPhone 18 Pro Max com o aplicativo RC Car. Use as setas para girar e a tecla Home para voltar à frente." aria-keyshortcuts="ArrowUp ArrowDown ArrowRight ArrowLeft Home">
  <div class="device"><div class="face"><img loading="lazy" src="/assets/app/screen.webp" draggable="false" alt="Tela inicial do aplicativo RC Car Multimarcas"></div>
- <div class="back"><span class="camera"><i></i><i></i><i></i></span><img alt="" src="/assets/logo.svg"></div></div>
- </div><small>Arraste para girar em 360°</small></div>
+ <div class="back"><span class="camera"><i></i><i></i><i></i></span><span class="inlay"></span></div></div>
+ </div></div>
  </div></div></section>
 
  <section class="home-questions"><div class="wrap section faq"><div><h2>Antes de sair de casa</h2><p>Prepare sua visita à RC Car em Rio Claro.</p></div>
